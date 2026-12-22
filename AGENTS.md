@@ -2,7 +2,7 @@
 
 ## Summary
 
-This file defines how Claude operates inside this project. It outlines a 3-layer architecture that separates *what to do*, *how to decide*, and *how to execute*. All operations are organized by domain — each domain folder is self-contained with its own directives and execution scripts.
+This file defines how AI agents operate inside this project. It outlines a 3-layer architecture that separates *what to do*, *how to decide*, and *how to execute*. All operations are organized by domain — each domain folder is self-contained with its own directives and execution scripts.
 
 ---
 
@@ -40,7 +40,7 @@ Each domain is fully self-contained. Directives and execution scripts live insid
 
 ```
 /
-├── CLAUDE.md                        ← You are here (agent instructions)
+├── AGENTS.md                        ← You are here (agent instructions)
 ├── .env                             ← API keys, tokens, secrets (never commit)
 ├── .env.example                     ← Template for required env vars
 ├── .gitignore
