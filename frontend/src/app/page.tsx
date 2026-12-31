@@ -1,22 +1,22 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
+import DashboardPreview from "@/components/DashboardPreview";
 import Features from "@/components/Features";
+import Hero from "@/components/Hero";
+import Navbar from "@/components/Navbar";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-page text-stone-900 flex flex-col items-center">
+    <>
       <Navbar />
-      <div className="w-full flex flex-col items-center justify-center flex-1">
+      <main>
         <Hero />
         <Features />
-      </div>
-
-      {/* Footer */}
-      <footer className="w-full border-t border-stone-200 py-12 bg-surface">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between">
-          <p className="text-stone-500 text-sm">© {new Date().getFullYear()} Satya KYC. Results are a screening aid, not legal proof.</p>
-        </div>
+        <section id="preview" className="scroll-mt-24 px-4 pb-24 sm:px-8 lg:px-16 lg:pb-32">
+          <DashboardPreview />
+        </section>
+      </main>
+      <footer className="border-t border-stone-200 px-6 py-8 sm:px-8 lg:px-16">
+        <p className="text-sm text-stone-600">© {new Date().getFullYear()} Satya KYC. Results are a screening aid, not legal proof.</p>
       </footer>
-    </main>
+    </>
   );
 }

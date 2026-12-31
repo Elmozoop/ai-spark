@@ -1,107 +1,95 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { ShieldCheck, Crosshair, BookOpen, Fingerprint, QrCode, Hash } from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { useStill } from '@/lib/useStill';
 import { useLanguage } from './LanguageContext';
+import { Reveal, RevealItem } from './Reveal';
 
-export default function Features() {
+/* Positions in translations.features.items */
+const [QUALITY, TYPE, TAMPERING, QR, RULES, REASONS] = [0, 1, 2, 3, 4, 5];
+const COLUMNS = 18;
+
+/* Blocks on an 18 by 6 grid. The lit patch stands for a pasted-in name. */
+const isPasted = (i: number) => i % COLUMNS >= 6 && i % COLUMNS <= 14 && Math.floor(i / COLUMNS) >= 2 && Math.floor(i / COLUMNS) <= 3;
+
+const block = (i: number) => ({ x: (i % COLUMNS) * 16 + 1, y: Math.floor(i / COLUMNS) * 16 + 1, width: 14, height: 14, rx: 2 });
+
+/** A pasted block lights up once the scan line has passed its column. */
+function PastedBlock({ i, scan }: { i: number; scan: MotionValue<number> }) {
+  const column = (i % COLUMNS) / COLUMNS;
+  const opacity = useTransform(scan, [column, column + 0.08], [0.12, 1]);
+  return <motion.rect {...block(i)} fill="var(--color-accent)" style={{ opacity }} />;
+}
+
+function TamperScan({ scan }: { scan: MotionValue<number> }) {
+  const x = useTransform(scan, [0, 1], [0, COLUMNS * 16]);
+  const line = useTransform(scan, [0, 0.04, 0.96, 1], [0, 1, 1, 0]);
+  return (
+    <svg viewBox="0 0 288 96" aria-hidden="true" className="mb-8 w-full text-stone-900">
+      {Array.from({ length: COLUMNS * 6 }, (_, i) =>
+        isPasted(i) ? <PastedBlock key={i} i={i} scan={scan} /> : <rect key={i} {...block(i)} fill="currentColor" opacity={0.08 + ((i * 5) % 7) / 60} />,
+      )}
+      <motion.rect y="0" width="2" height="96" fill="var(--color-accent)" style={{ x, opacity: line }} />
+    </svg>
+  );
+}
+
+function FeaturesView({ still }: { still: boolean }) {
   const { t } = useLanguage();
-  const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLDivElement>(null);
-  const cardRefs   = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-
-    if (headingRef.current) observer.observe(headingRef.current);
-    cardRefs.current.forEach((el) => { if (el) observer.observe(el); });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const iconMap = [
-    <ShieldCheck key="0" className="w-6 h-6 text-green-600" />,
-    <Crosshair key="1" className="w-6 h-6 text-orange-500" />,
-    <Fingerprint key="2" className="w-6 h-6 text-stone-700" />,
-    <QrCode key="3" className="w-6 h-6 text-orange-600" />,
-    <Hash key="4" className="w-6 h-6 text-red-500" />,
-    <BookOpen key="5" className="w-6 h-6 text-amber-500" />,
-  ];
+  const { items, example } = t.features;
+  const panels = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: panels, offset: ['start 0.8', 'end 0.9'] });
+  const scan = useTransform(scrollYProgress, (value) => (still ? 1 : value));
+  const mismatch = useTransform(scan, [0.7, 0.95], [0, 1]);
 
   return (
-    <section
-      id="features"
-      ref={sectionRef}
-      className="py-24 relative w-full border-t border-stone-200 bg-page"
-    >
-      {/* Subtle background glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-orange-500/5 blur-[100px] rounded-full" />
-      </div>
+    <section id="features" className="w-full scroll-mt-16 px-6 py-24 sm:px-8 lg:px-16 lg:py-32">
+      <div className="mx-auto max-w-7xl">
+        <Reveal>
+          <RevealItem><h2 className="type-display max-w-2xl text-3xl text-stone-900 lg:text-4xl">{t.features.title}</h2></RevealItem>
+          <RevealItem><p className="mt-4 max-w-xl text-lg text-stone-600">{t.features.description}</p></RevealItem>
+        </Reveal>
 
-      <div className="max-w-7xl mx-auto px-6 relative">
-
-        {/* Section heading — reveals on scroll */}
-        <div
-          ref={headingRef}
-          className="reveal-card text-center max-w-3xl mx-auto mb-16"
-        >
-          <h2 className="text-sm font-medium text-orange-500 uppercase tracking-widest mb-3">
-             {t.features.badge}
-          </h2>
-          <h3 className="text-3xl md:text-4xl font-bold text-stone-900 mb-4">
-             {t.features.title}
-          </h3>
-          <p className="text-stone-600 text-lg">
-             {t.features.description}
-          </p>
-        </div>
-
-        {/* Feature cards — staggered scroll-reveal */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {t.features.items.map((feature, i) => (
-            <div
-              key={i}
-              ref={(el) => { cardRefs.current[i] = el; }}
-              className="reveal-card group p-8 rounded-2xl bg-surface border border-stone-200 shadow-sm
-                         hover:shadow-[0_8px_30px_rgba(249,115,22,0.12)] hover:border-orange-500/30
-                         transition-all duration-300 ease-out
-                         hover:-translate-y-1.5
-                         cursor-default"
-              style={{ transitionDelay: `${i * 80}ms` }}
-            >
-              {/* Icon box — slight scale on card hover */}
-              <div className="w-12 h-12 rounded-xl bg-stone-50 flex items-center justify-center mb-6 shadow-sm border border-stone-100 group-hover:scale-110 group-hover:border-orange-200 transition-all duration-300">
-                {iconMap[i]}
-              </div>
-
-              <h4 className="text-xl font-semibold text-stone-800 mb-3 group-hover:text-orange-600 transition-colors duration-200">
-                {feature.title}
-              </h4>
-              <p className="text-stone-500 text-sm leading-relaxed transition-colors duration-200">
-                {feature.description}
-              </p>
-
-              {/* Bottom accent line that grows on hover */}
-              <div className="mt-6 h-px w-0 group-hover:w-full bg-gradient-to-r from-orange-500/60 to-green-600/60 transition-all duration-500 ease-out rounded-full" />
+        {/* The two checks that can prove an edit on their own get the space. Scrolling runs the scan. */}
+        <div ref={panels} className="mt-16 grid gap-8 lg:grid-cols-2">
+          <article className="glass-1 flex flex-col rounded-3xl p-8 lg:p-12">
+            <TamperScan scan={scan} />
+            <h3 className="mt-auto text-xl font-semibold text-stone-900">{items[TAMPERING].title}</h3>
+            <p className="mt-2 text-base text-stone-600">{items[TAMPERING].description}</p>
+          </article>
+          <article className="glass-1 flex flex-col rounded-3xl p-8 lg:p-12">
+            <div className="mb-8">
+              <dl className="space-y-2">
+                {[[example.printed, 'Meera Nair'], [example.qr, 'Asha Verma']].map(([label, value]) => (
+                  <div key={label} className="glass-2 flex items-center justify-between gap-4 rounded-xl px-6 py-4">
+                    <dt className="text-sm text-stone-600">{label}</dt>
+                    <dd className="text-lg font-semibold text-stone-900">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <motion.p style={{ opacity: mismatch }} className="mt-4 text-sm font-semibold text-red-700">{example.mismatch}</motion.p>
             </div>
-          ))}
+            <h3 className="mt-auto text-xl font-semibold text-stone-900">{items[QR].title}</h3>
+            <p className="mt-2 text-base text-stone-600">{items[QR].description}</p>
+          </article>
         </div>
 
+        <Reveal className="mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {[QUALITY, TYPE, RULES, REASONS].map((i) => (
+            <RevealItem key={i}>
+              <h3 className="text-lg font-semibold text-stone-900">{items[i].title}</h3>
+              <p className="mt-2 text-sm text-stone-600">{items[i].description}</p>
+            </RevealItem>
+          ))}
+        </Reveal>
       </div>
     </section>
   );
+}
+
+export default function Features() {
+  const still = useStill();
+  // The key remounts it, because useTransform keeps the ranges from its first render.
+  return <FeaturesView key={String(still)} still={still} />;
 }

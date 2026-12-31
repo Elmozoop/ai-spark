@@ -3,74 +3,37 @@
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import BrandName from './BrandName';
-import ThemeToggle from './ThemeToggle';
 import { useLanguage } from './LanguageContext';
+import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
   const { language, setLanguage, t } = useLanguage();
-
   return (
-    <nav className="navbar-enter fixed top-0 w-full z-50 border-b border-stone-200 bg-surface/80 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center shadow-[0_0_15px_rgba(249,115,22,0.3)] group-hover:shadow-[0_0_22px_rgba(249,115,22,0.5)] transition-shadow duration-300 animate-bounce-subtle">
-            <Sparkles className="w-4 h-4 text-white group-hover:rotate-12 transition-transform duration-300" />
-          </div>
-          {/* Brand name flips between English & Hindi */}
-          <BrandName
-            className="text-xl font-semibold tracking-tight text-stone-900 group-hover:text-orange-600 transition-colors duration-200"
-          />
+    <header className="fixed inset-x-0 top-0 z-50 p-2 sm:p-4">
+      <nav aria-label="Main" className="glass-3 flex h-16 items-center justify-between gap-4 rounded-2xl px-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent"><Sparkles className="h-4 w-4 text-accent-ink" /></span>
+          <BrandName className="whitespace-nowrap text-lg font-semibold text-stone-900" />
         </Link>
-
-        {/* Nav links */}
-        <div className="hidden md:flex items-center gap-8 text-sm font-medium text-stone-500">
-          {[
-            { label: t.navbar.preview, href: '#preview' },
-            { label: t.navbar.features, href: '#features' },
-          ].map(({ label, href }, i) => (
-            <Link
-              key={label}
-              href={href}
-              style={{ animationDelay: `${(i + 1) * 80}ms` }}
-              className="animate-fade-in-down relative py-1 hover:text-stone-900 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-orange-500 after:transition-all after:duration-300 hover:after:w-full"
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
-
-        {/* Right side Actions */}
-        <div className="flex items-center gap-3 sm:gap-6 animate-fade-in delay-500">
-          
-          {/* Language Switcher Toggle */}
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-stone-100 border border-stone-200 text-[10px] font-bold text-stone-500">
-             <button 
-               onClick={() => setLanguage('en')}
-               className={`px-2 py-0.5 rounded-full transition-all ${language === 'en' ? 'bg-orange-500 text-white' : 'hover:text-stone-900'}`}
-             >
-               EN
-             </button>
-             <button 
-               onClick={() => setLanguage('hi')}
-               className={`px-2 py-0.5 rounded-full transition-all ${language === 'hi' ? 'bg-orange-500 text-white' : 'hover:text-stone-900'}`}
-             >
-               हि
-             </button>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <div className="hidden items-center gap-8 pr-4 text-sm font-medium text-stone-700 md:flex">
+            <a href="#features" className="hover:text-stone-900">{t.navbar.features}</a>
+            <a href="#preview" className="hover:text-stone-900">{t.navbar.preview}</a>
           </div>
-
+          <div role="group" aria-label="Language" className="flex rounded-lg border border-stone-200 text-sm font-medium">
+            {([['en', 'EN'], ['hi', 'हि']] as const).map(([id, label]) => (
+              <button key={id} aria-pressed={language === id} onClick={() => setLanguage(id)}
+                className={`h-10 w-10 rounded-lg transition-colors ${language === id ? 'bg-stone-100 text-stone-900' : 'text-stone-500 hover:text-stone-900'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
           <ThemeToggle />
-
-          <Link
-            href="/dashboard"
-            className="whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg bg-surface hover:bg-orange-600/90 text-sm font-medium text-stone-800 hover:text-white border hidden sm:block border-stone-200 hover:border-orange-500/50 transition-all duration-300 hover:shadow-[0_0_14px_rgba(249,115,22,0.3)] hover:-translate-y-0.5 active:translate-y-0"
-          >
-             {t.navbar.startFree}
+          <Link href="/dashboard" className="press hidden h-10 items-center rounded-lg bg-stone-900 px-4 text-sm font-semibold text-page sm:flex">
+            {t.navbar.startFree}
           </Link>
         </div>
-
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }

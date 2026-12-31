@@ -7,6 +7,7 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:800
 /* These types mirror backend/execution/models.py */
 export type Verdict = 'genuine' | 'suspicious' | 'forged';
 export type DocType = 'aadhaar' | 'pan' | 'passport' | 'payslip' | 'utility' | 'unknown';
+export type Decision = 'approved' | 'rejected';
 export type SignalStatus = 'pass' | 'info' | 'warn' | 'fail' | 'skipped';
 
 export interface Signal {
@@ -35,7 +36,14 @@ export interface AnalysisResult {
   page_count: number;
 }
 
-export interface ScanRecord {
+/** What a person decided about a scan. */
+export interface Review {
+  decision: Decision | null;
+  note: string;
+  decided_at: string | null;
+}
+
+export interface ScanRecord extends Review {
   id: string;
   created_at: string;
   doc_type: DocType;
@@ -51,6 +59,7 @@ export interface Stats {
   average_duration_ms: number;
   verdicts: Record<Verdict, number>;
   last_24h: Record<Verdict, number>;
+  awaiting_review: number;
   signals: Record<string, { ran: number; flagged: number }>;
 }
 

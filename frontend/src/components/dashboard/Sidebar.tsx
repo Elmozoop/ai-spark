@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import BrandName from '@/components/BrandName';
@@ -10,12 +11,12 @@ import { DASHBOARD_LINKS } from './links';
 export default function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-surface lg:static lg:flex lg:w-64 lg:flex-shrink-0 lg:flex-col lg:border-r lg:border-t-0 lg:py-6">
-      <Link href="/" className="mb-8 mt-2 hidden items-center gap-3 px-6 lg:flex">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-red-500"><Sparkles className="h-4 w-4 text-white" /></span>
+    <aside className="glass-3 fixed inset-x-2 bottom-2 z-30 rounded-2xl lg:static lg:my-4 lg:ml-4 lg:flex lg:w-64 lg:flex-shrink-0 lg:flex-col lg:py-6">
+      <Link href="/" className="mb-8 mt-2 hidden items-center gap-4 px-6 lg:flex">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent"><Sparkles className="h-4 w-4 text-accent-ink" /></span>
         <BrandName className="text-xl font-semibold tracking-tight text-stone-900" />
       </Link>
-      <nav aria-label="Dashboard" className="flex justify-around px-2 py-1.5 lg:flex-col lg:justify-start lg:gap-1 lg:px-4 lg:py-0">
+      <nav aria-label="Dashboard" className="flex justify-around px-2 py-1 lg:flex-col lg:justify-start lg:gap-1 lg:px-4 lg:py-0">
         {DASHBOARD_LINKS.map(({ name, href, icon: Icon }) => {
           const active = pathname === href;
           return (
@@ -23,11 +24,12 @@ export default function Sidebar() {
               key={href}
               href={href}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-1 flex-col items-center gap-1 rounded-lg border px-1 py-1.5 text-center text-[11px] font-medium transition-colors lg:flex-none lg:flex-row lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm ${
-                active ? 'border-orange-200 bg-orange-50 text-orange-700' : 'border-transparent text-stone-600 hover:bg-stone-50 hover:text-stone-900'
+              className={`press relative flex flex-1 flex-col items-center gap-1 rounded-lg px-1 py-1 text-center text-xs font-medium transition-colors lg:flex-none lg:flex-row lg:gap-4 lg:px-4 lg:py-2 lg:text-sm ${
+                active ? 'text-orange-700' : 'text-stone-600 hover:text-stone-900'
               }`}
             >
-              <Icon className="h-5 w-5" /> {name}
+              {active && <motion.span layoutId="current-page" transition={{ type: 'spring', stiffness: 480, damping: 40 }} className="absolute inset-0 rounded-lg border border-orange-200 bg-orange-50" />}
+              <Icon className="relative h-6 w-6" /> <span className="relative">{name}</span>
             </Link>
           );
         })}

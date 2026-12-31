@@ -1,124 +1,60 @@
-import { ShieldAlert, ShieldCheck, Activity } from 'lucide-react';
+'use client';
 
-export default function DashboardPreview() {
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useStill } from '@/lib/useStill';
+import { Reveal, RevealItem } from './Reveal';
+
+const SCORE = 88;
+const CHECKS = [
+  { title: 'QR code vs printed text', note: 'The names do not match', failed: true },
+  { title: 'Pixel tampering', note: 'Two areas were pasted in', failed: true },
+  { title: 'Number and field rules', note: 'Aadhaar checksum is valid', failed: false },
+  { title: 'Image quality', note: 'Readable, sharp and large enough', failed: false },
+];
+
+function DashboardPreviewView({ still }: { still: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center 0.6'] });
+  const scale = useTransform(scrollYProgress, [0, 1], [still ? 1 : 0.92, 1]);
+  const bar = useTransform(scrollYProgress, [0.4, 1], [still ? SCORE / 100 : 0, SCORE / 100]);
+  const score = useTransform(bar, (value) => Math.round(value * 100));
   return (
-    <div className="w-full max-w-5xl mx-auto mt-20 relative">
-      {/* Glow Effects */}
-      <div className="absolute -inset-1 bg-gradient-to-tr from-orange-500/20 via-red-500/20 to-green-600/20 rounded-3xl blur-2xl" />
-      
-      {/* Dashboard container */}
-      <div className="relative rounded-2xl bg-surface/90 backdrop-blur-xl border border-stone-200 shadow-2xl p-4 sm:p-6 overflow-hidden">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8 pb-4 border-b border-stone-200">
-          <div className="flex items-center gap-4">
-            <div className="h-8 w-8 bg-orange-500/10 rounded border border-orange-500/20 flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4 text-orange-500" />
-            </div>
-            <h2 className="text-stone-900 font-medium tracking-tight">Risk Overview</h2>
+    <motion.figure ref={ref} style={{ scale }} className="glass-1 mx-auto max-w-7xl rounded-3xl p-4 sm:p-8">
+      <figcaption className="mb-8 flex items-center justify-between gap-4 px-2 text-sm text-stone-600">
+        <span className="font-semibold text-stone-900">What a result looks like</span>
+        <span>Sample data</span>
+      </figcaption>
+      <div className="grid gap-4 sm:gap-8 lg:grid-cols-5">
+        <div className="glass-2 flex flex-col justify-between rounded-2xl p-8 lg:col-span-2">
+          <div>
+            <p className="type-display text-5xl text-red-700">Forged</p>
+            <p className="mt-2 text-base text-stone-600">Strong evidence of a problem</p>
           </div>
-          <span className="text-xs font-medium text-stone-500">Sample data</span>
+          <div className="mt-16">
+            <p className="flex items-baseline gap-2"><motion.span className="text-4xl font-semibold tabular-nums text-stone-900">{score}</motion.span><span className="text-sm text-stone-600">out of 100 risk</span></p>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-stone-100"><motion.div style={{ scaleX: bar }} className="h-full origin-left rounded-full bg-red-500" /></div>
+          </div>
         </div>
-
-        {/* Stats Row */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          {[
-            { label: 'Total Processed', value: '4,102', color: 'text-stone-900' },
-            { label: 'Pending Review', value: '23', color: 'text-amber-600' },
-            { label: 'Auto-Approved', value: '3,840', color: 'text-green-600' },
-            { label: 'Rejected (Fake)', value: '239', color: 'text-red-500' },
-          ].map((stat, i) => (
-            <div key={i} className="p-4 rounded-xl bg-stone-50 border border-stone-100 shadow-sm">
-              <p className="text-sm tracking-wide text-stone-500 mb-2">{stat.label}</p>
-              <div className="flex items-end justify-between">
-                <span className={`text-2xl font-semibold ${stat.color}`}>{stat.value}</span>
+        <Reveal className="space-y-2 lg:col-span-3">
+          {CHECKS.map(({ title, note, failed }) => (
+            <RevealItem key={title} className="glass-2 flex items-center justify-between gap-4 rounded-xl px-6 py-4">
+              <div>
+                <p className="text-base font-semibold text-stone-900">{title}</p>
+                <p className="text-sm text-stone-600">{note}</p>
               </div>
-            </div>
+              <span className={`text-sm font-semibold ${failed ? 'text-red-700' : 'text-green-700'}`}>{failed ? 'Failed' : 'Passed'}</span>
+            </RevealItem>
           ))}
-        </div>
-
-        {/* Main Content Area */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Left Panel */}
-          <div className="md:col-span-2 space-y-6">
-            <div className="p-6 rounded-xl bg-surface shadow-sm border border-stone-200 h-64 relative overflow-hidden">
-               <h3 className="text-sm font-medium text-stone-600 mb-4">Fraud Score Trend</h3>
-               <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-orange-500/5 to-transparent flex items-end px-6 pb-6 gap-2">
-                 {/* Sample chart */}
-                 {[40, 65, 30, 80, 45, 20, 90, 50, 60, 30, 40, 70].map((h, i) => (
-                   <div key={i} className="flex-1 rounded-t-sm bg-orange-400/50 hover:bg-orange-500 transition-colors" style={{ height: `${h}%` }}></div>
-                 ))}
-               </div>
-            </div>
-            
-            <div className="bg-surface border border-stone-200 shadow-sm rounded-xl overflow-hidden">
-               <div className="p-4 border-b border-stone-100 flex items-center justify-between">
-                 <h3 className="text-sm font-medium text-stone-600">Recent Validations</h3>
-               </div>
-               <div className="p-2 space-y-1">
-                 {[
-                   { name: 'Aadhaar Card', id: 'DOC-1029', status: 'Forged', score: 92 },
-                   { name: 'PAN Card', id: 'DOC-1028', status: 'Genuine', score: 12 },
-                   { name: 'Passport', id: 'DOC-1027', status: 'Suspicious', score: 48 },
-                 ].map((doc, i) => (
-                   <div key={i} className="flex items-center justify-between p-3 rounded-lg hover:bg-stone-50 transition-colors border border-transparent hover:border-stone-100">
-                     <div className="flex items-center gap-3">
-                       <div className="h-8 w-8 rounded bg-stone-100 flex items-center justify-center border border-stone-200">
-                         <Activity className="w-4 h-4 text-stone-500" />
-                       </div>
-                       <div>
-                         <p className="text-sm font-medium text-stone-800">{doc.name}</p>
-                         <p className="text-xs text-stone-500">{doc.id}</p>
-                       </div>
-                     </div>
-                     <div className="flex items-center gap-4">
-                       <span className={`text-xs px-2 py-1 rounded border font-medium
-                         ${doc.status === 'Forged' ? 'bg-red-50 border-red-200 text-red-600' : 
-                           doc.status === 'Genuine' ? 'bg-green-50 border-green-200 text-green-700' : 
-                           'bg-amber-50 border-amber-200 text-amber-700'}`}>
-                         {doc.status}
-                       </span>
-                       <span className="text-sm font-semibold text-stone-700 w-8 text-right">{doc.score}</span>
-                     </div>
-                   </div>
-                 ))}
-               </div>
-            </div>
-          </div>
-
-          {/* Right Panel: Risk Flagging */}
-          <div className="p-5 rounded-xl bg-surface shadow-sm border border-stone-200">
-            <h3 className="text-sm font-medium text-stone-600 mb-4">Live Threat Insights</h3>
-            
-            <div className="space-y-4">
-              <div className="p-4 rounded-lg bg-red-50 border border-red-100">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <ShieldAlert className="w-4 h-4 text-red-500" />
-                    <span className="text-sm font-medium text-red-700 tracking-tight">High Risk Score</span>
-                  </div>
-                  <span className="text-lg font-bold text-red-600">89</span>
-                </div>
-                <p className="text-xs text-red-600/80 mb-3 leading-relaxed">Found multiple anomalies in DOC-1033. The QR code and printed name do not match.</p>
-                <div className="h-1.5 w-full bg-red-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-red-500 to-red-400 w-[89%] rounded-full"></div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-lg bg-amber-50 border border-amber-100">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-amber-500" />
-                    <span className="text-sm font-medium text-amber-700 tracking-tight">Blur Detected</span>
-                  </div>
-                </div>
-                <p className="text-xs text-amber-700/80 leading-relaxed">DOC-1044 was rejected because the photo is too blurry to check.</p>
-              </div>
-              
-            </div>
-          </div>
-        </div>
+        </Reveal>
       </div>
-    </div>
+    </motion.figure>
   );
+}
+
+/** A sample result, laid out like the real one in the dashboard. */
+export default function DashboardPreview() {
+  const still = useStill();
+  // The key remounts it, because useTransform keeps the ranges from its first render.
+  return <DashboardPreviewView key={String(still)} still={still} />;
 }

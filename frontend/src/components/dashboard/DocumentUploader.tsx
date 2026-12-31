@@ -6,6 +6,7 @@ import { File as FileIcon, Fingerprint, GitCompareArrows, ScanEye, Shield, Uploa
 import { analyzeDocument, type AnalysisResult } from '@/lib/api';
 import AnalysisResults from './AnalysisResults';
 import ErrorNotice from './ErrorNotice';
+import SamplePicker from './SamplePicker';
 
 const DOC_TYPES = [
   { id: 'auto', label: 'Auto-detect' },
@@ -26,7 +27,14 @@ const CHECKS = [
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf';
 
-export default function DocumentUploader({ onScanned }: { onScanned?: () => void }) {
+interface Props {
+  /** Called when a scan or a review was saved, so totals elsewhere can refresh. */
+  onChange?: () => void;
+  /** Tells the page whether a result is on screen. */
+  onResult?: (showing: boolean) => void;
+}
+
+export default function DocumentUploader({ onChange, onResult }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +60,8 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
     setFile(selected);
     try {
       setResult(await analyzeDocument(selected, docType, current.signal));
-      onScanned?.();
+      onResult?.(true);
+      onChange?.();
     } catch (reason) {
       if (current.signal.aborted) return;
       setError(reason instanceof Error ? reason.message : 'The analysis failed.');
@@ -64,10 +73,11 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
     controller.current?.abort();
     setFile(null);
     setResult(null);
+    onResult?.(false);
     setError(null);
   };
 
-  if (result) return <AnalysisResults fileName={file?.name ?? 'Document'} result={result} onReset={reset} />;
+  if (result) return <AnalysisResults fileName={file?.name ?? 'Document'} result={result} onReset={reset} onReviewed={onChange} />;
 
   return (
     <motion.div
@@ -83,21 +93,21 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
       className={`flex min-h-[520px] w-full flex-col items-center justify-center rounded-3xl border-2 px-6 py-10 shadow-sm transition-colors duration-300 ${
-        isDragging ? 'border-orange-500 bg-orange-50' : 'border-dashed border-stone-200 bg-surface hover:border-orange-400'
+        isDragging ? 'border-orange-500 bg-orange-50' : 'border-dashed border-stone-300 bg-surface hover:border-orange-400'
       }`}
     >
       {file ? (
         <div role="status" className="flex w-full max-w-md flex-col items-center">
           <div className="relative mb-8 flex h-20 w-20 items-center justify-center">
             <div className="absolute inset-0 animate-spin rounded-full border-[3px] border-stone-100 border-t-orange-500" />
-            <FileIcon className="h-7 w-7 text-orange-500" />
+            <FileIcon className="h-8 w-8 text-orange-500" />
           </div>
           <h3 className="mb-1 text-xl font-bold text-stone-900">Analysing your document</h3>
           <p className="mb-6 max-w-full truncate text-sm text-stone-500">{file.name}</p>
           <ul className="mb-8 w-full space-y-2">
             {CHECKS.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-3 rounded-xl border border-stone-100 bg-stone-50 px-4 py-2.5 text-sm text-stone-600">
-                <Icon className="h-5 w-5 text-orange-500" /> {label}
+              <li key={label} className="flex items-center gap-4 rounded-xl border border-stone-100 bg-stone-50 px-4 py-2 text-sm text-stone-600">
+                <Icon className="h-6 w-6 text-orange-500" /> {label}
               </li>
             ))}
           </ul>
@@ -105,11 +115,11 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
         </div>
       ) : (
         <>
-          <div className={`mb-8 flex h-24 w-24 items-center justify-center rounded-2xl border transition-colors ${isDragging ? 'border-orange-200 bg-orange-100 text-orange-500' : 'border-stone-100 bg-stone-50 text-stone-400'}`}>
+          <motion.div animate={{ y: isDragging ? -8 : 0, scale: isDragging ? 1.08 : 1 }} transition={{ type: 'spring', stiffness: 320, damping: 20 }} className={`mb-8 flex h-24 w-24 items-center justify-center rounded-2xl border transition-colors ${isDragging ? 'border-orange-200 bg-orange-100 text-orange-500' : 'border-stone-100 bg-stone-50 text-stone-400'}`}>
             <UploadCloud className="h-12 w-12" />
-          </div>
+          </motion.div>
           <h3 className="mb-2 text-center text-2xl font-bold tracking-tight text-stone-900">{isDragging ? 'Release to scan' : 'Drop a KYC document here'}</h3>
-          <p className="mb-6 max-w-sm text-center text-sm leading-relaxed text-stone-500">
+          <p className="mb-6 max-w-sm text-center text-sm text-stone-500">
             JPEG, PNG, WebP or PDF, up to 10 MB. Send the original file if you can, because screenshots hide signs of editing.
           </p>
           <div role="group" aria-label="Document type" className="mb-8 flex flex-wrap justify-center gap-2">
@@ -118,7 +128,7 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
                 key={type.id}
                 onClick={() => setDocType(type.id)}
                 aria-pressed={docType === type.id}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`press rounded-lg border px-4 py-1 text-xs font-semibold ${
                   docType === type.id ? 'border-orange-200 bg-orange-100 text-orange-700' : 'border-stone-200 bg-surface text-stone-500 hover:border-stone-300 hover:text-stone-800'
                 }`}
               >
@@ -126,8 +136,8 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
               </button>
             ))}
           </div>
-          <button onClick={() => inputRef.current?.click()} className="flex items-center gap-2 rounded-xl bg-orange-600 px-10 py-3.5 font-semibold text-white shadow-md transition hover:brightness-110">
-            <UploadCloud className="h-5 w-5" /> Browse files
+          <button onClick={() => inputRef.current?.click()} className="press flex h-14 items-center gap-2 rounded-xl bg-accent px-8 text-lg font-semibold text-accent-ink">
+            <UploadCloud className="h-6 w-6" /> Browse files
           </button>
           <input
             ref={inputRef}
@@ -141,6 +151,7 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
               if (chosen) void scan(chosen);
             }}
           />
+          <SamplePicker onPick={(sample) => void scan(sample)} onError={setError} />
           {error && <div className="mt-6 w-full max-w-lg"><ErrorNotice message={error} /></div>}
         </>
       )}

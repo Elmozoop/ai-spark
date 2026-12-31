@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Anek_Devanagari, Anek_Latin } from "next/font/google";
 import { MotionConfig } from "framer-motion";
+import AmbientLight from "@/components/AmbientLight";
 import { LanguageProvider } from "@/components/LanguageContext";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+// One Indian type family drawn for both scripts, so English and Hindi match.
+const latin = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anek-latin" });
+const devanagari = Anek_Devanagari({ subsets: ["devanagari"], axes: ["wdth"], variable: "--font-anek-devanagari" });
 
 export const metadata: Metadata = {
   title: "Satya KYC | Document Verification",
@@ -16,12 +19,13 @@ const RESTORE_THEME = `try{if(localStorage.getItem("satya_theme")==="light")docu
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" className={`${latin.variable} ${devanagari.variable}`} data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: RESTORE_THEME }} />
       </head>
-      <body className={`${inter.className} min-h-screen antialiased selection:bg-orange-200`}>
+      <body className={`min-h-screen font-sans antialiased selection:bg-orange-200`}>
         <MotionConfig reducedMotion="user">
+          <AmbientLight />
           <LanguageProvider>{children}</LanguageProvider>
         </MotionConfig>
       </body>

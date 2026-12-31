@@ -8,17 +8,15 @@ export const translations = {
       startFree: 'Try it now',
     },
     hero: {
-      badge: 'Document fraud screening for India',
-      headline: 'The operating system for',
-      headlineAccent: 'modern Indian KYC',
-      headlineSuffix: ' & Fraud Detection',
+      headline: 'Spot the edit before you approve the ID',
       subheadline: 'Satya KYC reads a document, looks for signs of editing and compares its QR code with the printed text. You get a risk score and the reasons behind it.',
       ctaPrimary: 'Verify a document',
+      ctaSecondary: 'See the checks',
     },
     features: {
-      badge: 'Platform Capabilities',
-      title: 'Six checks on every document.',
+      title: 'Six checks on every document',
       description: 'Each check reports what it found, and says so when it could not run.',
+      example: { printed: 'Printed name', qr: 'Name in QR code', mismatch: 'The names do not match' },
       items: [
         { title: 'Image quality', description: 'Turns away damaged, blurry or very small images before they are analysed.' },
         { title: 'Document type', description: 'Recognises Aadhaar, PAN, passport, salary slip and utility bill from the printed text.' },
@@ -36,17 +34,15 @@ export const translations = {
       startFree: 'अभी आज़माएं',
     },
     hero: {
-      badge: 'भारत के लिए दस्तावेज़ धोखाधड़ी जांच',
-      headline: 'आधुनिक ',
-      headlineAccent: 'भारतीय KYC',
-      headlineSuffix: ' और धोखाधड़ी की पहचान के लिए ऑपरेटिंग सिस्टम',
+      headline: 'मंज़ूरी से पहले बदलाव पकड़ें',
       subheadline: 'Satya KYC दस्तावेज़ पढ़ता है, बदलाव के संकेत खोजता है और QR कोड की तुलना छपे हुए विवरण से करता है। आपको जोखिम स्कोर और उसके कारण मिलते हैं।',
       ctaPrimary: 'दस्तावेज़ जांचें',
+      ctaSecondary: 'जांच देखें',
     },
     features: {
-      badge: 'प्लेटफॉर्म की क्षमताएं',
-      title: 'हर दस्तावेज़ पर छह जांच।',
+      title: 'हर दस्तावेज़ पर छह जांच',
       description: 'हर जांच बताती है कि उसे क्या मिला, और यह भी कि वह कब नहीं हो सकी।',
+      example: { printed: 'छपा हुआ नाम', qr: 'QR कोड में नाम', mismatch: 'नाम मेल नहीं खाते' },
       items: [
         { title: 'छवि गुणवत्ता', description: 'खराब, धुंधली या बहुत छोटी छवियों को जांच से पहले ही लौटा देता है।' },
         { title: 'दस्तावेज़ का प्रकार', description: 'छपे हुए टेक्स्ट से आधार, PAN, पासपोर्ट, वेतन पर्ची और बिल की पहचान करता है।' },

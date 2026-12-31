@@ -1,54 +1,116 @@
 @import "tailwindcss";
 
+/* ── Tokens ───────────────────────────────────────────────────────────────────
+   Grid: every space and size is a multiple of 8px. 4px is the only half step.
+   Type: one scale, and every line height is a multiple of 8px too.
+   See frontend/directives/design_system.md. */
+
 @theme {
-  --color-page: #fafafa;
-  --color-surface: #ffffff;
+  --text-xs: 0.75rem;    --text-xs--line-height: 1rem;      /* 12/16 caption */
+  --text-sm: 0.875rem;   --text-sm--line-height: 1.5rem;    /* 14/24 label, dense text */
+  --text-base: 1rem;     --text-base--line-height: 1.5rem;  /* 16/24 body */
+  --text-lg: 1.25rem;    --text-lg--line-height: 2rem;      /* 20/32 lead, card title */
+  --text-xl: 1.5rem;     --text-xl--line-height: 2rem;      /* 24/32 section title */
+  --text-2xl: 2rem;      --text-2xl--line-height: 2.5rem;   /* 32/40 page title */
+  --text-3xl: 2.5rem;    --text-3xl--line-height: 3rem;     /* 40/48 */
+  --text-4xl: 3rem;      --text-4xl--line-height: 3.5rem;   /* 48/56 */
+  --text-5xl: 4rem;      --text-5xl--line-height: 4rem;     /* 64/64 */
+  --text-6xl: 5rem;      --text-6xl--line-height: 5rem;     /* 80/80 */
+  --text-7xl: 6rem;      --text-7xl--line-height: 6rem;     /* 96/96 display */
+
+  --radius-lg: 0.5rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  /* The one accent. It marks the primary action, the current page and the edited area.
+     Red, amber and green are not accents: they are used for verdicts and check results only. */
+  --color-accent: #ff9838;
+  --color-accent-ink: #1d0f02;
+  --color-orange-400: #f08a2c;
+  --color-orange-500: #c96a12;
+  --color-orange-600: #a85508;
+  --color-orange-700: #9c4a05;
+  --color-orange-800: #7d3a03;
+
+  --color-page: #e9eeec;
+  --color-solid: #ffffff;
+  --color-surface: rgb(255 255 255 / 0.6);
+  --color-stone-50: rgb(255 255 255 / 0.5);
+  --color-stone-100: #dde4e2;
+  --color-stone-200: rgb(18 44 46 / 0.14);
+  --color-stone-300: #a9b7b5;
+  --color-stone-400: #7c8d8b;
+  --color-stone-500: #51625f;
+  --color-stone-600: #40504e;
+  --color-stone-700: #2f3e3c;
+  --color-stone-800: #1f2c2b;
+  --color-stone-900: #101b1b;
 }
 
-/* Dark theme (the default). It redefines the palette, so components need no dark: variants.
-   Low stone numbers stay backgrounds and high ones stay text. */
+@theme inline {
+  --font-sans: var(--font-anek-latin), var(--font-anek-devanagari), system-ui, sans-serif;
+}
+
+:root {
+  --glass-1: rgb(255 255 255 / 0.55);
+  --glass-2: rgb(255 255 255 / 0.7);
+  --glass-3: rgb(255 255 255 / 0.84);
+  --glass-edge: rgb(18 44 46 / 0.12);
+  --glass-shine: rgb(255 255 255 / 0.9);
+  --glass-shadow: rgb(18 44 46 / 0.12);
+  --light-strength: 0.9;
+}
+
+/* Dark theme, the default. It redefines the palette, so components need no dark: variants. */
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-page: #131210;
-  --color-surface: #1c1a18;
-  --color-stone-50: #242120;
-  --color-stone-100: #2b2826;
-  --color-stone-200: #38342f;
-  --color-stone-300: #57514b;
-  --color-stone-400: #8a837b;
-  --color-stone-500: #a39c94;
-  --color-stone-600: #b9b2aa;
-  --color-stone-700: #cbc5be;
-  --color-stone-800: #dedad4;
-  --color-stone-900: #ece8e3;
-  --color-orange-50: #2c1d12;
-  --color-orange-100: #3d2614;
-  --color-orange-200: #5e3819;
-  --color-orange-700: #fb923c;
-  --color-orange-800: #fdba74;
-  --color-red-50: #2b1716;
-  --color-red-100: #42201e;
-  --color-red-200: #5f2b28;
-  --color-red-600: #f87171;
-  --color-red-700: #f98f8f;
-  --color-red-800: #fca5a5;
-  --color-red-950: #fecaca;
-  --color-amber-50: #29200f;
-  --color-amber-100: #3b2d11;
-  --color-amber-200: #594316;
-  --color-amber-600: #f0a92e;
-  --color-amber-700: #f5b94a;
-  --color-amber-800: #fbcd74;
-  --color-green-50: #13231a;
-  --color-green-100: #1a3324;
-  --color-green-200: #264b34;
-  --color-green-600: #3fbf70;
-  --color-green-700: #62d18c;
-  --color-green-800: #86dfa8;
-}
-
-[data-theme='dark'] .animate-gradient-text {
-  background-image: linear-gradient(105deg, #fb923c, #f87171, #fbbf24, #4ade80, #fb923c);
+  --color-page: #0a1315;
+  --color-solid: #142123;
+  --color-surface: rgb(205 235 235 / 0.06);
+  --color-stone-50: rgb(205 235 235 / 0.05);
+  --color-stone-100: rgb(205 235 235 / 0.1);
+  --color-stone-200: rgb(205 235 235 / 0.14);
+  --color-stone-300: #4d6163;
+  --color-stone-400: #7f9495;
+  --color-stone-500: #acbdbd;
+  --color-stone-600: #b9c8c8;
+  --color-stone-700: #c6d3d3;
+  --color-stone-800: #dae4e3;
+  --color-stone-900: #eef4f3;
+  --color-orange-500: #ff9838;
+  --color-orange-600: #ff9838;
+  --color-orange-50: rgb(255 150 50 / 0.12);
+  --color-orange-100: rgb(255 150 50 / 0.18);
+  --color-orange-200: rgb(255 150 50 / 0.34);
+  --color-orange-700: #ffb06a;
+  --color-orange-800: #ffc285;
+  --color-red-50: rgb(255 90 80 / 0.12);
+  --color-red-100: rgb(255 90 80 / 0.2);
+  --color-red-200: rgb(255 90 80 / 0.36);
+  --color-red-600: #ff8a80;
+  --color-red-700: #ffaca4;
+  --color-red-800: #ffb3ac;
+  --color-red-950: #ffd2ce;
+  --color-amber-50: rgb(255 190 60 / 0.1);
+  --color-amber-100: rgb(255 190 60 / 0.18);
+  --color-amber-200: rgb(255 190 60 / 0.32);
+  --color-amber-600: #f3b23c;
+  --color-amber-700: #f9c25c;
+  --color-amber-800: #fdd284;
+  --color-green-50: rgb(70 220 140 / 0.09);
+  --color-green-100: rgb(70 220 140 / 0.17);
+  --color-green-200: rgb(70 220 140 / 0.3);
+  --color-green-600: #46cf86;
+  --color-green-700: #7be3aa;
+  --color-green-800: #92e8b9;
+  --glass-1: rgb(190 225 225 / 0.06);
+  --glass-2: rgb(190 225 225 / 0.1);
+  --glass-3: rgb(24 40 42 / 0.82);
+  --glass-edge: rgb(205 235 235 / 0.13);
+  --glass-shine: rgb(225 250 250 / 0.2);
+  --glass-shadow: rgb(0 0 0 / 0.36);
+  --light-strength: 1;
 }
 
 body {
@@ -57,176 +119,156 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-orange-600);
+  outline: 2px solid var(--color-orange-700);
   outline-offset: 2px;
 }
 
-/* ── Custom Scrollbar ─────────────────────────────────────────────────────── */
-
-/* Webkit (Chrome, Edge, Safari) */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+option {
+  background-color: var(--color-solid);
+  color: var(--color-stone-900);
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.3);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(249, 115, 22, 0.5);
-}
-
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-/* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.3) transparent;
+  scrollbar-color: var(--color-stone-300) transparent;
 }
 
-/* ── Keyframes ────────────────────────────────────────────────────────────── */
+/* ── Display type ─────────────────────────────────────────────────────────── */
 
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
+.type-display {
+  font-weight: 700;
+  font-stretch: 86%;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-20px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* Devanagari marks above and below the line need more room. */
+:lang(hi) .type-display {
+  line-height: 1.25;
+  letter-spacing: 0;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+/* ── Motion ───────────────────────────────────────────────────────────────── */
+
+/* Hero text on load. Plain CSS, so it also shows before the scripts arrive. */
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(2rem); }
 }
 
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.92); }
-  to   { opacity: 1; transform: scale(1); }
+/* Anything clickable gives a little: it lifts on hover and sinks when pressed. */
+.press {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s, border-color 0.2s, filter 0.2s;
+}
+@media (hover: hover) {
+  .press:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+}
+.press:active:not(:disabled) { transform: scale(0.97); }
+
+/* ── Layered glass ────────────────────────────────────────────────────────────
+   1 rests on the page, 2 sits on 1, 3 floats above content (bars and controls). */
+
+.glass-1, .glass-2, .glass-3 {
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 8px 32px -8px var(--glass-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+.glass-1 { background-color: var(--glass-1); }
+.glass-2 { background-color: var(--glass-2); }
+.glass-3 { background-color: var(--glass-3); }
+
+/* Glass on glass: the parent already blurs, so a second blur only costs time. */
+:is(.glass-1, .glass-2) :is(.glass-1, .glass-2) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 var(--glass-shine);
 }
 
-@keyframes shimmer {
-  0%   { background-position: 0% center; }
-  100% { background-position: 300% center; }
+@media (prefers-reduced-transparency: reduce) {
+  .glass-1, .glass-2, .glass-3 {
+    background-color: var(--color-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
-@keyframes gradientShift {
-  0%   { background-position: 0% 60%; }
-  33%  { background-position: 80% 20%; }
-  66%  { background-position: 100% 80%; }
-  100% { background-position: 0% 60%; }
+/* ── Ambient light ────────────────────────────────────────────────────────────
+   A lamp and its reflection. The lamp takes the colour of the current verdict.
+   Registered as colours so that the browser can fade between them.
+   --lamp-power is as high as it can go while small text on glass keeps 4.5:1 contrast.
+   Red is darker than the other colours, so it can be stronger. */
+
+@property --lamp { syntax: '<color>'; inherits: true; initial-value: #ff9838; }
+@property --fill { syntax: '<color>'; inherits: true; initial-value: #17868c; }
+
+:root { --lamp-power: 18%; --lamp: #ff9838; --fill: #17868c; transition: --lamp 1.2s ease, --fill 1.2s ease; }
+[data-verdict='genuine'] { --lamp: #35d07f; --fill: #14807a; }
+[data-verdict='suspicious'] { --lamp: #ffbe32; --fill: #8a6a1c; }
+[data-verdict='forged'] { --lamp-power: 25%; --lamp: #ff4b3e; --fill: #8c2438; }
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--light-strength);
+}
+.ambient::before, .ambient::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+.ambient::before {
+  width: 96rem;
+  height: 72rem;
+  top: -40rem;
+  right: -24rem;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--lamp) var(--lamp-power), transparent), color-mix(in oklab, var(--lamp) 8%, transparent) 55%, transparent);
+  animation: drift 32s ease-in-out infinite alternate;
+}
+.ambient::after {
+  width: 88rem;
+  height: 72rem;
+  bottom: -40rem;
+  left: -32rem;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--fill) 44%, transparent), transparent);
+  animation: drift 40s ease-in-out infinite alternate-reverse;
 }
 
-@keyframes pulseBorder {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
-  50%       { box-shadow: 0 0 0 4px rgba(249,115,22,0.25); }
+@keyframes drift {
+  to { transform: translate3d(-4rem, 3rem, 0) scale(1.08); }
 }
 
-@keyframes bounceSubtle {
-  0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-4px); }
+/* ── Hero fallback without WebGL ──────────────────────────────────────────── */
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.5rem;
+  /* Thin glass: the document has to stay recognisable through two sheets. */
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  transform: translate(calc(var(--n) * var(--step-x)), calc(var(--n) * var(--step-y))) rotate(-10deg) skewX(-10deg);
+  animation: lift 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s backwards;
+}
+.light-table { --step-x: 2rem; --step-y: -4rem; }
+
+@keyframes lift {
+  from { transform: translate(0, 0) rotate(-10deg) skewX(-10deg); }
 }
 
-/* ── Utility Animation Classes ───────────────────────────────────────────── */
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-fade-in-down {
-  animation: fadeInDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.6s ease both;
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-gradient-text {
-  background: linear-gradient(
-    105deg,
-    #ea580c 0%,
-    #dc2626 18%,
-    #c2410c 36%,
-    #15803d 54%,
-    #ea580c 72%,
-    #dc2626 90%,
-    #c2410c 100%
-  );
-  background-size: 300% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 8s linear infinite;
-}
-
-.animate-gradient-shift {
-  background-size: 300% 300%;
-  animation: gradientShift 12s ease-in-out infinite;
-}
-
-.animate-pulse-border {
-  animation: pulseBorder 2.5s ease-in-out infinite;
-}
-
-/* Stagger delay helpers */
-.delay-100 { animation-delay: 0.10s; }
-.delay-200 { animation-delay: 0.20s; }
-.delay-250 { animation-delay: 0.25s; }
-.delay-300 { animation-delay: 0.30s; }
-.delay-400 { animation-delay: 0.40s; }
-.delay-500 { animation-delay: 0.50s; }
-.delay-600 { animation-delay: 0.60s; }
-.delay-700 { animation-delay: 0.70s; }
-.delay-800 { animation-delay: 0.80s; }
-.delay-900 { animation-delay: 0.90s; }
-
-/* Feature card scroll-reveal base state */
-.reveal-card {
-  opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.reveal-card.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Navbar entrance */
-.navbar-enter {
-  animation: fadeInDown 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* ── Brand name crossfade rotator ────────────────────────────────────────── */
-/* All transition logic is handled via inline styles in BrandName.tsx.
-   This block only provides the baseline layout. */
-
-.brand-name-wrapper {
-  display: inline-block;
-  position: relative;
-  /* No perspective — no 3-D transforms, no blur */
-}
-
-.animate-bounce-subtle {
-  animation: bounceSubtle 2.5s ease-in-out infinite;
+@media (max-width: 63.99rem) {
+  .light-table { --step-x: 1rem; --step-y: -2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

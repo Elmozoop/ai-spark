@@ -5,7 +5,7 @@ import ErrorNotice from '@/components/dashboard/ErrorNotice';
 import { useLanguage } from '@/components/LanguageContext';
 import { API_URL, request, useApi, type Health, type Stats } from '@/lib/api';
 
-const CARD = 'rounded-2xl border border-stone-200 bg-surface p-6 shadow-sm';
+const CARD = 'rounded-2xl glass-1 p-6';
 const BUTTON = 'rounded-lg border px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function SettingsPage() {
@@ -28,9 +28,9 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight text-stone-900">Settings</h1>
+      <h1 className="type-display text-3xl text-stone-900">Settings</h1>
       <section className={CARD}>
-        <h2 className="mb-4 font-bold text-stone-800">Verification server</h2>
+        <h2 className="mb-4 text-lg font-semibold text-stone-900">Verification server</h2>
         {error ? <ErrorNotice message={error} onRetry={reload} /> : (
           <dl className="space-y-2 text-sm">
             {[
@@ -44,7 +44,7 @@ export default function SettingsPage() {
         )}
       </section>
       <section className={CARD}>
-        <h2 className="mb-1 font-bold text-stone-800">Language</h2>
+        <h2 className="mb-1 text-lg font-semibold text-stone-900">Language</h2>
         <p className="mb-4 text-sm text-stone-500">Applies to the home page. The dashboard is in English.</p>
         <div className="flex gap-2">
           {([['en', 'English'], ['hi', 'हिन्दी']] as const).map(([id, label]) => (
@@ -53,10 +53,10 @@ export default function SettingsPage() {
         </div>
       </section>
       <section className={CARD}>
-        <h2 className="mb-1 font-bold text-stone-800">Scan history</h2>
-        <p className="mb-4 text-sm text-stone-500">{stats ? `${stats.total} saved ${stats.total === 1 ? 'record' : 'records'}. ` : ''}Records hold outcomes only, with no images or personal details.</p>
+        <h2 className="mb-1 text-lg font-semibold text-stone-900">Scan history</h2>
+        <p className="mb-4 text-sm text-stone-500">{stats ? `${stats.total} saved ${stats.total === 1 ? 'record' : 'records'}. ` : ''}Records hold outcomes and review notes, with no images or document text.</p>
         {confirming ? (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
             <span className="text-sm font-medium text-stone-800">Delete all records? This cannot be undone.</span>
             <button onClick={clearHistory} className={`${BUTTON} border-transparent bg-[#b91c1c] text-white hover:bg-[#991b1b]`}>Delete all</button>
             <button onClick={() => setConfirming(false)} className={`${BUTTON} border-stone-200 text-stone-600 hover:bg-stone-50`}>Keep them</button>
@@ -64,7 +64,7 @@ export default function SettingsPage() {
         ) : (
           <button disabled={!stats?.total} onClick={() => { setMessage(null); setConfirming(true); }} className={`${BUTTON} border-red-200 text-red-700 hover:bg-red-50`}>Delete history</button>
         )}
-        {message && <p role="status" className="mt-3 text-sm text-stone-600">{message}</p>}
+        {message && <p role="status" className="mt-4 text-sm text-stone-600">{message}</p>}
       </section>
     </div>
   );

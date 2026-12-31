@@ -9,8 +9,6 @@ const TEAM = [
     role: 'Frontend Engineer',
     focus: 'Next.js · UI/UX · Dashboard Design',
     icon: Code2,
-    color: 'from-orange-500 to-red-500',
-    glow: 'bg-orange-500',
     initials: 'AS',
   },
   {
@@ -18,8 +16,6 @@ const TEAM = [
     role: 'AI / ML Engineer',
     focus: 'ELA Forensics · EXIF Analysis · Fraud Models',
     icon: Brain,
-    color: 'from-red-500 to-amber-500',
-    glow: 'bg-red-500',
     initials: 'YR',
   },
   {
@@ -27,8 +23,6 @@ const TEAM = [
     role: 'Backend Engineer',
     focus: 'FastAPI · Python · Pipeline Architecture',
     icon: Database,
-    color: 'from-green-500 to-emerald-600',
-    glow: 'bg-green-500',
     initials: 'SG',
   },
   {
@@ -36,8 +30,6 @@ const TEAM = [
     role: 'Security & Compliance',
     focus: 'KYC Regulation · QR Cryptography · RBI Audit',
     icon: Shield,
-    color: 'from-amber-500 to-orange-500',
-    glow: 'bg-amber-500',
     initials: 'NJ',
   },
 ];
@@ -55,12 +47,12 @@ export default function TeamPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-stone-900 tracking-tight mb-1">Team Hub</h1>
+        <h1 className="type-display text-3xl text-stone-900 mb-1">Team Hub</h1>
         <p className="text-sm text-stone-500">The minds behind SecureAI-KYC — BITS Pilani Goa × IIT Madras 2026.</p>
       </div>
 
       {/* Team Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
         {TEAM.map((member, i) => {
           const Icon = member.icon;
           return (
@@ -69,27 +61,25 @@ export default function TeamPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
-              className="relative p-6 rounded-2xl border border-stone-200 bg-surface shadow-sm overflow-hidden group hover:border-stone-300 hover:shadow-md transition-all duration-300"
+              className="relative p-6 rounded-2xl glass-1 overflow-hidden group hover:border-stone-300 hover:shadow-md transition-all duration-300"
             >
-              {/* Glow on hover */}
-              <div className={`absolute top-0 right-0 w-32 h-32 ${member.glow}/10 blur-[60px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
 
               {/* Avatar */}
-              <div className="relative mb-5">
-                <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${member.color} flex items-center justify-center shadow-lg mb-1`}>
-                  <span className="text-xl font-black text-white">{member.initials}</span>
+              <div className="relative mb-6">
+                <div className={`w-16 h-16 rounded-2xl bg-stone-100 flex items-center justify-center mb-1`}>
+                  <span className="text-xl font-semibold text-stone-900">{member.initials}</span>
                 </div>
-                <div className={`absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-surface border border-stone-200 shadow-sm flex items-center justify-center`}>
-                  <Icon className="w-3.5 h-3.5 text-stone-600" />
+                <div className={`absolute -bottom-1 -right-1 w-8 h-8 rounded-lg bg-surface border border-stone-200 shadow-sm flex items-center justify-center`}>
+                  <Icon className="w-4 h-4 text-stone-600" />
                 </div>
               </div>
 
               {/* Info */}
               <h3 className="text-base font-bold text-stone-900 mb-1">{member.name}</h3>
-              <p className={`text-xs font-bold bg-gradient-to-r ${member.color} bg-clip-text text-transparent mb-3`}>
+              <p className="mb-4 text-sm font-medium text-stone-700">
                 {member.role}
               </p>
-              <p className="text-xs text-stone-500 leading-relaxed">{member.focus}</p>
+              <p className="text-xs text-stone-500">{member.focus}</p>
 
             </motion.div>
           );
@@ -103,21 +93,20 @@ export default function TeamPage() {
         transition={{ delay: 0.5 }}
         className="p-6 rounded-2xl border border-orange-500/20 bg-orange-50 relative overflow-hidden"
       >
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 blur-[80px] rounded-full pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative">
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <Users className="w-5 h-5 text-orange-600" />
+            <div className="flex items-center gap-2 mb-4">
+              <Users className="w-6 h-6 text-orange-600" />
               <span className="text-xs font-bold text-orange-600 uppercase tracking-widest">Hackathon Info</span>
             </div>
             <h2 className="text-xl font-bold text-stone-900 mb-1">{HACKATHON.project}</h2>
             <p className="text-sm text-stone-600">{HACKATHON.event}</p>
-            <p className="text-sm text-stone-500 mt-0.5">{HACKATHON.name}</p>
+            <p className="text-sm text-stone-500 mt-1">{HACKATHON.name}</p>
           </div>
           <div className="grid grid-cols-2 gap-4 md:text-right">
             <div>
               <p className="text-xs text-stone-500 uppercase tracking-wider font-bold mb-1">Domain</p>
-              <p className="text-sm text-stone-700 leading-relaxed">{HACKATHON.domain}</p>
+              <p className="text-sm text-stone-700">{HACKATHON.domain}</p>
             </div>
             <div>
               <p className="text-xs text-stone-500 uppercase tracking-wider font-bold mb-1">Jury Panel</p>

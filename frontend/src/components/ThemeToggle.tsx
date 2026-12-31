@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { motion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 
 type Theme = 'dark' | 'light';
@@ -26,9 +27,9 @@ export default function ThemeToggle() {
       }}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-stone-200 text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
+      className="press flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-stone-200 text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
     >
-      <Icon className="h-4 w-4" />
+      <motion.span key={theme} initial={{ rotate: -90, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ duration: 0.3 }}><Icon className="h-4 w-4" /></motion.span>
     </button>
   );
 }

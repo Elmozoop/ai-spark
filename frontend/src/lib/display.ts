@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
-import type { DocType, Verdict } from './api';
+import type { Decision, DocType, SignalStatus, Verdict } from './api';
 
 export const DOC_LABELS: Record<DocType, string> = {
   aadhaar: 'Aadhaar',
@@ -18,6 +18,10 @@ export const SIGNAL_LABELS: Record<string, string> = {
   metadata: 'File metadata',
   qr: 'QR code vs printed text',
 };
+
+export const STATUS_LABELS: Record<SignalStatus, string> = { pass: 'Passed', info: 'Inconclusive', warn: 'Warning', fail: 'Failed', skipped: 'Not checked' };
+
+export const DECISIONS: Record<Decision, string> = { approved: 'Approved', rejected: 'Rejected' };
 
 export const VERDICTS = {
   genuine: { label: 'Genuine', note: 'No signs of tampering', text: 'text-green-700', badge: 'bg-green-50 border-green-200 text-green-700', bar: 'bg-green-500', ring: 'text-green-500', icon: CheckCircle2 },
