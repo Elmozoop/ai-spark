@@ -14,6 +14,9 @@ from .models import Signal
 
 BLOCK = 16
 QUALITY_STEP = 5
+# Qualities this close to the final one always dip a little, even in an image saved only once.
+OWN_QUALITY_MARGIN = 9
+MIN_DIP_SHARE = 0.3  # clean cropped or resized images measured 0.03 or less, edited ones 0.34 or more
 MIN_REGION_BLOCKS = 20  # clean re-saves measured 0, pasted regions 90 or more
 
 EDITORS = re.compile(
@@ -89,19 +92,22 @@ def find_pasted_region(raw: Image.Image, final_quality: int) -> tuple[bool, np.n
         return errors[quality]
 
     best = None
-    for quality in range(45, min(93, final_quality - 4)):
+    last = min(92, final_quality - OWN_QUALITY_MARGIN)
+    for quality in range(45, last + 1):
         reference = (error(quality - QUALITY_STEP) + error(quality + QUALITY_STEP)) / 2
         textured = reference > 0.6
         if textured.mean() < 0.05:
             continue
         dip = np.where(textured, error(quality) / np.maximum(reference, 1e-3), 0)
-        median = float(np.median(dip[textured]))
-        if best is None or median < best[0]:
-            best = (median, dip, textured)
-    if best is None or best[0] >= 0.5:
+        # A share, not an average: on a plain card most textured blocks can be the pasted ones.
+        share = float((textured & (dip < 0.4)).sum() / textured.sum())
+        if best is None or share > best[0]:
+            best = (share, dip, textured, quality)
+    # A dip at the edge of the range means the real one is outside it, too close to the final quality to trust.
+    if best is None or best[0] < MIN_DIP_SHARE or best[3] >= last - 1:
         return False, None
-    median, dip, textured = best
-    odd = (textured & (dip > max(0.85, median + 0.2))).astype(np.float32)
+    _, dip, textured, _ = best
+    odd = (textured & (dip > 0.85)).astype(np.float32)
     dense = (cv2.boxFilter(odd, -1, (3, 3)) > 0.55).astype(np.uint8)
     _, labels, stats, _ = cv2.connectedComponentsWithStats(dense)
     keep = [i for i in range(1, len(stats)) if stats[i][cv2.CC_STAT_AREA] >= MIN_REGION_BLOCKS]

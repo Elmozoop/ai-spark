@@ -8,7 +8,7 @@ from .models import DocType, Signal
 from .ocr import Line
 
 DOC_LABELS = {
-    "aadhaar": "Aadhaar",
+    "aadhaar": "Aadhaar card",
     "pan": "PAN card",
     "passport": "passport",
     "payslip": "salary slip",
@@ -272,9 +272,9 @@ def check_type(selected: str, detected: DocType, ocr_ran: bool) -> Signal:
             risk=70,
             floor=45,
             weight=10,
-            summary=(f"You selected {DOC_LABELS[selected]}, but the text looks like a {label}."),
+            summary=(f"You selected {DOC_LABELS[selected]}, but the printed text matches {label}."),
         )
-    return Signal(**base, status="pass", weight=10, summary=f"Printed text matches a {label}.")
+    return Signal(**base, status="pass", weight=10, summary=f"Recognised as {label} from the printed text.")
 
 
 def check_fields(extraction: Extraction, ocr_ran: bool) -> Signal:

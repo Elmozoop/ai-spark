@@ -72,9 +72,10 @@ def test_qr_formats():
     assert qr.parse_payload('<!DOCTYPE x [<!ENTITY a "b">]><PrintLetterBarcodeData name="&a;"/>') is None
 
 
-@pytest.mark.parametrize("first,second", [(60, 90), (75, 90), (75, 95), (88, 95)])
-def test_pasted_region_is_found_and_clean_resave_is_not(first, second):
-    original = jpeg(aadhaar_card(), first)
+@pytest.mark.parametrize("code", [None, {"name": "Asha Verma"}])
+@pytest.mark.parametrize("first,second", [(60, 90), (65, 95), (75, 90), (75, 95), (82, 95)])
+def test_pasted_region_is_found_and_clean_resave_is_not(first, second, code):
+    original = jpeg(aadhaar_card(qr=code), first)
     resaved = jpeg(Image.open(io.BytesIO(original)).convert("RGB"), second)
     for data, status in ((resaved, "pass"), (paste_over(original, second), "fail"), (original, "info")):
         assert forensics.check_pixels(intake.load_document(data))[0].status == status
@@ -133,3 +134,16 @@ def test_scoring_floor_and_corroboration():
     assert scoring.score([clean, bad]) == 80
     assert scoring.score([clean, bad, worse]) == 88
     assert scoring.score([]) == 50  # nothing ran, so nothing can be approved
+
+
+@pytest.mark.parametrize("quality", [55, 65, 75, 85, 95])
+def test_cropped_or_resized_images_are_not_flagged(quality):
+    image = Image.open(io.BytesIO(jpeg(aadhaar_card(qr={"name": "Asha Verma"}), quality))).convert("RGB")
+    for changed in (image, image.crop((3, 5, 1190, 750)), image.resize((1000, 633))):
+        assert forensics.check_pixels(intake.load_document(jpeg(changed, 92)))[0].status != "fail"
+
+
+def test_nearly_equal_save_qualities_are_not_flagged():
+    for first, second in ((80, 88), (87, 97), (87, 92)):
+        image = Image.open(io.BytesIO(jpeg(aadhaar_card(seed=3), first))).convert("RGB")
+        assert forensics.check_pixels(intake.load_document(jpeg(image, second)))[0].status != "fail"
