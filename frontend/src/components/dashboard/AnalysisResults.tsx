@@ -6,14 +6,14 @@ import { Brain, ChevronsLeftRight, Database, Eye, FileText, Fingerprint, QrCode,
 import type { AnalysisResult, Signal, SignalStatus } from '@/lib/api';
 import { DOC_LABELS, VERDICTS, formatSeconds } from '@/lib/display';
 
-const CARD = 'rounded-xl border border-stone-200 bg-white shadow-sm';
+const CARD = 'rounded-xl border border-stone-200 bg-surface shadow-sm';
 
 const STATUS: Record<SignalStatus, { label: string; card: string; badge: string }> = {
   pass: { label: 'Passed', card: 'border-green-200 bg-green-50', badge: 'border-green-200 bg-green-100 text-green-800' },
-  info: { label: 'Inconclusive', card: 'border-stone-200 bg-white', badge: 'border-stone-200 bg-stone-100 text-stone-700' },
+  info: { label: 'Inconclusive', card: 'border-stone-200 bg-surface', badge: 'border-stone-200 bg-stone-100 text-stone-700' },
   warn: { label: 'Warning', card: 'border-amber-200 bg-amber-50', badge: 'border-amber-200 bg-amber-100 text-amber-800' },
   fail: { label: 'Failed', card: 'border-red-200 bg-red-50', badge: 'border-red-200 bg-red-100 text-red-800' },
-  skipped: { label: 'Not checked', card: 'border-dashed border-stone-300 bg-stone-50', badge: 'border-stone-200 bg-white text-stone-600' },
+  skipped: { label: 'Not checked', card: 'border-dashed border-stone-300 bg-stone-50', badge: 'border-stone-200 bg-surface text-stone-600' },
 };
 
 const ICONS: Record<string, React.ElementType> = {
@@ -35,7 +35,7 @@ function HeatmapSlider({ preview, heatmap }: { preview: string; heatmap: string 
           <img src={heatmap} alt="Error level heatmap of the document" className="absolute inset-0 h-full w-full" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }} draggable={false} />
           {/* eslint-enable @next/next/no-img-element */}
           <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${position}%` }}>
-            <div className="absolute top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-white shadow-lg">
+            <div className="absolute top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-stone-200 bg-surface shadow-lg">
               <ChevronsLeftRight className="h-4 w-4 text-stone-800" />
             </div>
           </div>
@@ -92,7 +92,7 @@ export default function AnalysisResults({ fileName, result, onReset }: { fileNam
             {DOC_LABELS[result.doc_type]}{result.doc_type_source === 'selected' && ' (as selected)'} · analysed in {formatSeconds(duration)}
           </p>
         </div>
-        <button onClick={onReset} className="flex flex-shrink-0 items-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-medium text-stone-700 shadow-sm transition-colors hover:bg-stone-50">
+        <button onClick={onReset} className="flex flex-shrink-0 items-center gap-2 rounded-xl border border-stone-200 bg-surface px-5 py-2.5 text-sm font-medium text-stone-700 shadow-sm transition-colors hover:bg-stone-50">
           <RefreshCcw className="h-4 w-4" /> Scan another
         </button>
       </div>

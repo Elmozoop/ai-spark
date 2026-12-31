@@ -8,8 +8,8 @@ import { useApi, type DocType, type ScanRecord, type Verdict } from '@/lib/api';
 import { DOC_LABELS, VERDICTS, VERDICT_ORDER, formatDate } from '@/lib/display';
 
 const PAGE_SIZE = 20;
-const SELECT = 'rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-700 shadow-sm';
-const PAGER = 'rounded-lg border border-stone-200 bg-white px-3 py-1.5 font-medium hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40';
+const SELECT = 'rounded-xl border border-stone-200 bg-surface px-3 py-2.5 text-sm text-stone-700 shadow-sm';
+const PAGER = 'rounded-lg border border-stone-200 bg-surface px-3 py-1.5 font-medium hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function DocumentsPage() {
   const [verdict, setVerdict] = useState<Verdict | ''>('');
@@ -43,7 +43,7 @@ export default function DocumentsPage() {
       {error && <ErrorNotice message={error} onRetry={reload} />}
 
       {!error && (
-        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-surface shadow-sm">
           {!data && <p role="status" className="p-10 text-center text-sm text-stone-500">Loading…</p>}
           {data?.items.length === 0 && (
             <div className="p-12 text-center">

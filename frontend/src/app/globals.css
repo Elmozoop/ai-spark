@@ -1,7 +1,58 @@
 @import "tailwindcss";
 
+@theme {
+  --color-page: #fafafa;
+  --color-surface: #ffffff;
+}
+
+/* Dark theme (the default). It redefines the palette, so components need no dark: variants.
+   Low stone numbers stay backgrounds and high ones stay text. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #131210;
+  --color-surface: #1c1a18;
+  --color-stone-50: #242120;
+  --color-stone-100: #2b2826;
+  --color-stone-200: #38342f;
+  --color-stone-300: #57514b;
+  --color-stone-400: #8a837b;
+  --color-stone-500: #a39c94;
+  --color-stone-600: #b9b2aa;
+  --color-stone-700: #cbc5be;
+  --color-stone-800: #dedad4;
+  --color-stone-900: #ece8e3;
+  --color-orange-50: #2c1d12;
+  --color-orange-100: #3d2614;
+  --color-orange-200: #5e3819;
+  --color-orange-700: #fb923c;
+  --color-orange-800: #fdba74;
+  --color-red-50: #2b1716;
+  --color-red-100: #42201e;
+  --color-red-200: #5f2b28;
+  --color-red-600: #f87171;
+  --color-red-700: #f98f8f;
+  --color-red-800: #fca5a5;
+  --color-red-950: #fecaca;
+  --color-amber-50: #29200f;
+  --color-amber-100: #3b2d11;
+  --color-amber-200: #594316;
+  --color-amber-600: #f0a92e;
+  --color-amber-700: #f5b94a;
+  --color-amber-800: #fbcd74;
+  --color-green-50: #13231a;
+  --color-green-100: #1a3324;
+  --color-green-200: #264b34;
+  --color-green-600: #3fbf70;
+  --color-green-700: #62d18c;
+  --color-green-800: #86dfa8;
+}
+
+[data-theme='dark'] .animate-gradient-text {
+  background-image: linear-gradient(105deg, #fb923c, #f87171, #fbbf24, #4ade80, #fb923c);
+}
+
 body {
-  background-color: #fafafa;
+  background-color: var(--color-page);
   color: var(--color-stone-900);
 }
 

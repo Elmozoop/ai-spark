@@ -69,7 +69,7 @@ export default function TeamPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
-              className="relative p-6 rounded-2xl border border-stone-200 bg-white shadow-sm overflow-hidden group hover:border-stone-300 hover:shadow-md transition-all duration-300"
+              className="relative p-6 rounded-2xl border border-stone-200 bg-surface shadow-sm overflow-hidden group hover:border-stone-300 hover:shadow-md transition-all duration-300"
             >
               {/* Glow on hover */}
               <div className={`absolute top-0 right-0 w-32 h-32 ${member.glow}/10 blur-[60px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
@@ -79,7 +79,7 @@ export default function TeamPage() {
                 <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${member.color} flex items-center justify-center shadow-lg mb-1`}>
                   <span className="text-xl font-black text-white">{member.initials}</span>
                 </div>
-                <div className={`absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-white border border-stone-200 shadow-sm flex items-center justify-center`}>
+                <div className={`absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-surface border border-stone-200 shadow-sm flex items-center justify-center`}>
                   <Icon className="w-3.5 h-3.5 text-stone-600" />
                 </div>
               </div>

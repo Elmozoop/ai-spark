@@ -6,7 +6,7 @@ import ErrorNotice from '@/components/dashboard/ErrorNotice';
 import { useApi, type Stats } from '@/lib/api';
 import { SIGNAL_LABELS, VERDICTS, VERDICT_ORDER, formatSeconds, percent } from '@/lib/display';
 
-const CARD = 'rounded-2xl border border-stone-200 bg-white p-6 shadow-sm';
+const CARD = 'rounded-2xl border border-stone-200 bg-surface p-6 shadow-sm';
 
 export default function AnalyticsPage() {
   const { data: stats, error, reload } = useApi<Stats>('/api/stats');
@@ -35,7 +35,7 @@ export default function AnalyticsPage() {
               { label: 'Average risk score', value: stats.average_score, icon: Activity },
               { label: 'Average scan time', value: formatSeconds(stats.average_duration_ms), icon: Zap },
             ].map(({ label, value, icon: Icon }) => (
-              <div key={label} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+              <div key={label} className="rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm">
                 <Icon className="mb-4 h-5 w-5 text-orange-500" />
                 <p className="mb-1 text-3xl font-black tabular-nums text-stone-900">{value}</p>
                 <p className="text-xs font-medium text-stone-500">{label}</p>

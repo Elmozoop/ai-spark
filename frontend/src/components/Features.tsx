@@ -42,7 +42,7 @@ export default function Features() {
     <section
       id="features"
       ref={sectionRef}
-      className="py-24 relative w-full border-t border-stone-200 bg-[#fafafa]"
+      className="py-24 relative w-full border-t border-stone-200 bg-page"
     >
       {/* Subtle background glow */}
       <div
@@ -76,7 +76,7 @@ export default function Features() {
             <div
               key={i}
               ref={(el) => { cardRefs.current[i] = el; }}
-              className="reveal-card group p-8 rounded-2xl bg-white border border-stone-200 shadow-sm
+              className="reveal-card group p-8 rounded-2xl bg-surface border border-stone-200 shadow-sm
                          hover:shadow-[0_8px_30px_rgba(249,115,22,0.12)] hover:border-orange-500/30
                          transition-all duration-300 ease-out
                          hover:-translate-y-1.5

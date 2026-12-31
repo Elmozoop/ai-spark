@@ -4,7 +4,7 @@ import Features from "@/components/Features";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#fafafa] text-stone-900 flex flex-col items-center">
+    <main className="min-h-screen bg-page text-stone-900 flex flex-col items-center">
       <Navbar />
       <div className="w-full flex flex-col items-center justify-center flex-1">
         <Hero />
@@ -12,7 +12,7 @@ export default function Home() {
       </div>
 
       {/* Footer */}
-      <footer className="w-full border-t border-stone-200 py-12 bg-white">
+      <footer className="w-full border-t border-stone-200 py-12 bg-surface">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between">
           <p className="text-stone-500 text-sm">© {new Date().getFullYear()} Satya KYC. Results are a screening aid, not legal proof.</p>
         </div>

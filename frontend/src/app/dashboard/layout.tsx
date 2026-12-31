@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Dashboard | Satya KYC' };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-[#fafafa] text-stone-900">
+    <div className="flex h-dvh w-full overflow-hidden bg-page text-stone-900">
       <Sidebar />
       <div className="flex h-full min-w-0 flex-1 flex-col">
         <Topbar />

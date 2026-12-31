@@ -29,7 +29,7 @@ export default function DashboardPage() {
       <div className="grid w-full grid-cols-1 items-start gap-6 xl:grid-cols-4">
         <div className="min-w-0 xl:col-span-3"><DocumentUploader onScanned={reload} /></div>
         <div className="space-y-6">
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm">
             <h2 className="mb-5 text-sm font-bold text-stone-800">How it works</h2>
             <ol>
               {STAGES.map((stage, i) => (
@@ -46,7 +46,7 @@ export default function DashboardPage() {
               ))}
             </ol>
           </section>
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm">
             <h2 className="mb-4 text-sm font-bold text-stone-800">Last 24 hours</h2>
             <dl className="space-y-3">
               {activity.map((item) => (

@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import BrandName from './BrandName';
+import ThemeToggle from './ThemeToggle';
 import { useLanguage } from './LanguageContext';
 
 export default function Navbar() {
   const { language, setLanguage, t } = useLanguage();
 
   return (
-    <nav className="navbar-enter fixed top-0 w-full z-50 border-b border-stone-200 bg-white/80 backdrop-blur-xl">
+    <nav className="navbar-enter fixed top-0 w-full z-50 border-b border-stone-200 bg-surface/80 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
 
         {/* Logo */}
@@ -53,15 +54,17 @@ export default function Navbar() {
              </button>
              <button 
                onClick={() => setLanguage('hi')}
-               className={`px-2 py-0.5 rounded-full transition-all ${language === 'hi' ? 'bg-green-600 text-white' : 'hover:text-stone-900'}`}
+               className={`px-2 py-0.5 rounded-full transition-all ${language === 'hi' ? 'bg-orange-500 text-white' : 'hover:text-stone-900'}`}
              >
                हि
              </button>
           </div>
 
+          <ThemeToggle />
+
           <Link
             href="/dashboard"
-            className="whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg bg-white hover:bg-orange-600/90 text-sm font-medium text-stone-800 hover:text-white border border-stone-200 hover:border-orange-500/50 transition-all duration-300 hover:shadow-[0_0_14px_rgba(249,115,22,0.3)] hover:-translate-y-0.5 active:translate-y-0"
+            className="whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg bg-surface hover:bg-orange-600/90 text-sm font-medium text-stone-800 hover:text-white border hidden sm:block border-stone-200 hover:border-orange-500/50 transition-all duration-300 hover:shadow-[0_0_14px_rgba(249,115,22,0.3)] hover:-translate-y-0.5 active:translate-y-0"
           >
              {t.navbar.startFree}
           </Link>

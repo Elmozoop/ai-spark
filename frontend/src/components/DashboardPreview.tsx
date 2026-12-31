@@ -7,7 +7,7 @@ export default function DashboardPreview() {
       <div className="absolute -inset-1 bg-gradient-to-tr from-orange-500/20 via-red-500/20 to-green-600/20 rounded-3xl blur-2xl" />
       
       {/* Dashboard container */}
-      <div className="relative rounded-2xl bg-white/90 backdrop-blur-xl border border-stone-200 shadow-2xl p-4 sm:p-6 overflow-hidden">
+      <div className="relative rounded-2xl bg-surface/90 backdrop-blur-xl border border-stone-200 shadow-2xl p-4 sm:p-6 overflow-hidden">
         
         {/* Header */}
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-stone-200">
@@ -41,7 +41,7 @@ export default function DashboardPreview() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Left Panel */}
           <div className="md:col-span-2 space-y-6">
-            <div className="p-6 rounded-xl bg-white shadow-sm border border-stone-200 h-64 relative overflow-hidden">
+            <div className="p-6 rounded-xl bg-surface shadow-sm border border-stone-200 h-64 relative overflow-hidden">
                <h3 className="text-sm font-medium text-stone-600 mb-4">Fraud Score Trend</h3>
                <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-orange-500/5 to-transparent flex items-end px-6 pb-6 gap-2">
                  {/* Sample chart */}
@@ -51,7 +51,7 @@ export default function DashboardPreview() {
                </div>
             </div>
             
-            <div className="bg-white border border-stone-200 shadow-sm rounded-xl overflow-hidden">
+            <div className="bg-surface border border-stone-200 shadow-sm rounded-xl overflow-hidden">
                <div className="p-4 border-b border-stone-100 flex items-center justify-between">
                  <h3 className="text-sm font-medium text-stone-600">Recent Validations</h3>
                </div>
@@ -87,7 +87,7 @@ export default function DashboardPreview() {
           </div>
 
           {/* Right Panel: Risk Flagging */}
-          <div className="p-5 rounded-xl bg-white shadow-sm border border-stone-200">
+          <div className="p-5 rounded-xl bg-surface shadow-sm border border-stone-200">
             <h3 className="text-sm font-medium text-stone-600 mb-4">Live Threat Insights</h3>
             
             <div className="space-y-4">

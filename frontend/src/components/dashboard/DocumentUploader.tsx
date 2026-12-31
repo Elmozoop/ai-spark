@@ -83,7 +83,7 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
       className={`flex min-h-[520px] w-full flex-col items-center justify-center rounded-3xl border-2 px-6 py-10 shadow-sm transition-colors duration-300 ${
-        isDragging ? 'border-orange-500 bg-orange-50' : 'border-dashed border-stone-200 bg-white hover:border-orange-400'
+        isDragging ? 'border-orange-500 bg-orange-50' : 'border-dashed border-stone-200 bg-surface hover:border-orange-400'
       }`}
     >
       {file ? (
@@ -119,14 +119,14 @@ export default function DocumentUploader({ onScanned }: { onScanned?: () => void
                 onClick={() => setDocType(type.id)}
                 aria-pressed={docType === type.id}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  docType === type.id ? 'border-orange-200 bg-orange-100 text-orange-700' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300 hover:text-stone-800'
+                  docType === type.id ? 'border-orange-200 bg-orange-100 text-orange-700' : 'border-stone-200 bg-surface text-stone-500 hover:border-stone-300 hover:text-stone-800'
                 }`}
               >
                 {type.label}
               </button>
             ))}
           </div>
-          <button onClick={() => inputRef.current?.click()} className="flex items-center gap-2 rounded-xl bg-orange-600 px-10 py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-orange-700">
+          <button onClick={() => inputRef.current?.click()} className="flex items-center gap-2 rounded-xl bg-orange-600 px-10 py-3.5 font-semibold text-white shadow-md transition hover:brightness-110">
             <UploadCloud className="h-5 w-5" /> Browse files
           </button>
           <input

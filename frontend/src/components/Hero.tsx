@@ -45,7 +45,7 @@ export default function Hero() {
 
         {/* Brand name — rotates between English/Hindi */}
         <div className="animate-fade-in-up delay-250 mb-2">
-          <div className="inline-flex items-center gap-3 px-6 py-2.5 rounded-2xl bg-white/60 border border-stone-200 backdrop-blur-md shadow-xl">
+          <div className="inline-flex items-center gap-3 px-6 py-2.5 rounded-2xl bg-surface/60 border border-stone-200 backdrop-blur-md shadow-xl">
             <span className="text-stone-500 text-sm font-medium uppercase tracking-widest">Powered by</span>
             <BrandName
               className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-green-600"

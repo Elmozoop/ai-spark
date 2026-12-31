@@ -10,7 +10,7 @@ import { DASHBOARD_LINKS } from './links';
 export default function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white lg:static lg:flex lg:w-64 lg:flex-shrink-0 lg:flex-col lg:border-r lg:border-t-0 lg:py-6">
+    <aside className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-surface lg:static lg:flex lg:w-64 lg:flex-shrink-0 lg:flex-col lg:border-r lg:border-t-0 lg:py-6">
       <Link href="/" className="mb-8 mt-2 hidden items-center gap-3 px-6 lg:flex">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-red-500"><Sparkles className="h-4 w-4 text-white" /></span>
         <BrandName className="text-xl font-semibold tracking-tight text-stone-900" />

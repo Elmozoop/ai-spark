@@ -5,7 +5,7 @@ import ErrorNotice from '@/components/dashboard/ErrorNotice';
 import { useLanguage } from '@/components/LanguageContext';
 import { API_URL, request, useApi, type Health, type Stats } from '@/lib/api';
 
-const CARD = 'rounded-2xl border border-stone-200 bg-white p-6 shadow-sm';
+const CARD = 'rounded-2xl border border-stone-200 bg-surface p-6 shadow-sm';
 const BUTTON = 'rounded-lg border px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function SettingsPage() {
@@ -58,7 +58,7 @@ export default function SettingsPage() {
         {confirming ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-medium text-stone-800">Delete all records? This cannot be undone.</span>
-            <button onClick={clearHistory} className={`${BUTTON} border-red-700 bg-red-700 text-white hover:bg-red-800`}>Delete all</button>
+            <button onClick={clearHistory} className={`${BUTTON} border-transparent bg-[#b91c1c] text-white hover:bg-[#991b1b]`}>Delete all</button>
             <button onClick={() => setConfirming(false)} className={`${BUTTON} border-stone-200 text-stone-600 hover:bg-stone-50`}>Keep them</button>
           </div>
         ) : (
