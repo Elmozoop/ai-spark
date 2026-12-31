@@ -3,13 +3,14 @@
 import gzip
 import io
 import os
+import sqlite3
 from datetime import date
 
 import pytest
 from conftest import aadhaar_card, jpeg, paste_over
 from PIL import Image
 
-from execution import fields, forensics, intake, qr, scoring
+from execution import fields, forensics, intake, qr, scoring, store
 from execution.models import Signal
 from execution.ocr import Line
 
@@ -147,3 +148,14 @@ def test_nearly_equal_save_qualities_are_not_flagged():
     for first, second in ((80, 88), (87, 97), (87, 92)):
         image = Image.open(io.BytesIO(jpeg(aadhaar_card(seed=3), first))).convert("RGB")
         assert forensics.check_pixels(intake.load_document(jpeg(image, second)))[0].status != "fail"
+
+
+def test_older_database_gains_the_review_columns(tmp_path):
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as db:
+        db.executescript(store.SCHEMA)
+        db.execute("INSERT INTO scans VALUES ('a', '2026-01-01T00:00:00+00:00', 'pan', 'suspicious', 50, 900, '{}')")
+    db.close()
+    for _ in range(2):  # opening it twice must also work
+        total, items = store.ScanStore(path).list(10, 0, None, None, "awaiting")
+        assert total == 1 and items[0].decision is None and items[0].note == ""

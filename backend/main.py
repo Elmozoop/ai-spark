@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from execution import ocr
 from execution.intake import MAX_BYTES, IntakeError
-from execution.models import AnalysisResult, DocType, ScanRecord, Verdict
+from execution.models import AnalysisResult, DecisionRequest, DocType, ScanRecord, Verdict
 from execution.pipeline import analyze
 from execution.store import ScanStore
 
@@ -46,7 +46,9 @@ async def reject_oversized(request: Request, call_next):
 
 
 # Added last so it wraps the middleware above and its error responses carry CORS headers too.
-app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST", "DELETE"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["*"]
+)
 
 
 @app.get("/api/health")
@@ -81,9 +83,18 @@ def list_scans(
     offset: Annotated[int, Query(ge=0)] = 0,
     verdict: Verdict | None = None,
     doc_type: DocType | None = None,
+    review: Literal["awaiting", "approved", "rejected"] | None = None,
 ) -> dict[str, int | list[ScanRecord]]:
-    total, items = store.list(limit, offset, verdict, doc_type)
+    total, items = store.list(limit, offset, verdict, doc_type, review)
     return {"total": total, "items": items}
+
+
+@app.put("/api/scans/{scan_id}/decision")
+def decide(scan_id: str, body: DecisionRequest) -> ScanRecord:
+    record = store.decide(scan_id, body.decision, body.note)
+    if record is None:
+        raise HTTPException(404, "This scan is no longer in the history, so the decision was not saved.")
+    return record
 
 
 @app.delete("/api/scans")

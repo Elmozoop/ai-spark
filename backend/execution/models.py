@@ -8,6 +8,7 @@ DocType = Literal["aadhaar", "pan", "passport", "payslip", "utility", "unknown"]
 Verdict = Literal["genuine", "suspicious", "forged"]
 # pass: ran, nothing wrong. info: ran, nothing conclusive. warn / fail: found a problem.
 # skipped: could not run, so it carries no weight in the score.
+Decision = Literal["approved", "rejected"]
 Status = Literal["pass", "info", "warn", "fail", "skipped"]
 
 
@@ -59,3 +60,12 @@ class ScanRecord(BaseModel):
     score: int
     duration_ms: int
     signals: dict[str, Status]
+    # The reviewer's own conclusion. It never changes the verdict, which stays as the pipeline gave it.
+    decision: Decision | None = None
+    note: str = ""
+    decided_at: str | None = None
+
+
+class DecisionRequest(BaseModel):
+    decision: Decision
+    note: str = Field("", max_length=280)

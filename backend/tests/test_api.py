@@ -7,6 +7,7 @@ from conftest import INVALID_AADHAAR, aadhaar_card, draw_card, jpeg, paste_over
 from PIL import Image
 
 import main
+from execution import make_samples
 
 QR_OK = {"name": "Asha Verma", "dob": "15/08/1995", "uid": "234567890124"}
 
@@ -118,7 +119,11 @@ def test_history_holds_no_personal_data(client):
     assert b"asha" not in stored and b"verma" not in stored
     with main.store._connect() as db:
         columns = [row[1] for row in db.execute("PRAGMA table_info(scans)")]
-    assert columns == ["id", "created_at", "doc_type", "verdict", "score", "duration_ms", "signals"]
+    assert columns == ["id", "created_at", "doc_type", "verdict", "score", "duration_ms", "signals"] + [
+        "decision",
+        "note",
+        "decided_at",
+    ]
     listing = client.get("/api/scans").json()
     assert listing["total"] == 1 and listing["items"][0]["verdict"] == "genuine"
     assert client.get("/api/scans?verdict=forged").json()["total"] == 0
@@ -126,3 +131,37 @@ def test_history_holds_no_personal_data(client):
     assert stats["total"] == 1 and stats["last_24h"]["genuine"] == 1 and stats["signals"]["qr"]["ran"] == 1
     assert client.delete("/api/scans").json() == {"deleted": 1}
     assert client.get("/api/stats").json()["total"] == 0
+
+
+def test_review_decisions(client):
+    client.delete("/api/scans")
+    exif = Image.Exif()
+    exif[305] = "Adobe Photoshop 25.0"
+    scan_id = scan(client, jpeg(aadhaar_card(qr=QR_OK), exif=exif))["id"]
+    assert client.get("/api/stats").json()["awaiting_review"] == 1
+    assert client.get("/api/scans?review=awaiting").json()["total"] == 1
+
+    url = f"/api/scans/{scan_id}/decision"
+    saved = client.put(url, json={"decision": "approved", "note": "  Original card seen  "}).json()
+    assert (saved["decision"], saved["note"], saved["verdict"]) == ("approved", "Original card seen", "suspicious")
+    assert client.get("/api/stats").json()["awaiting_review"] == 0
+    assert client.put(url, json={"decision": "rejected"}).json()["note"] == ""
+    assert client.get("/api/scans?review=rejected").json()["items"][0]["id"] == scan_id
+
+    assert client.put(url, json={"decision": "maybe"}).status_code == 422
+    assert client.put(url, json={"decision": "approved", "note": "x" * 281}).status_code == 422
+    assert client.put("/api/scans/unknown/decision", json={"decision": "approved"}).status_code == 404
+
+
+def test_browser_may_send_decisions(client):
+    headers = {"Origin": "http://localhost:3000", "Access-Control-Request-Method": "PUT"}
+    assert client.options("/api/scans/x/decision", headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize("verdict", ["genuine", "suspicious", "forged"])
+def test_dashboard_samples_give_the_verdict_they_promise(client, verdict):
+    path = make_samples.OUTPUT / f"{verdict}.jpg"
+    result = scan(client, path.read_bytes())
+    assert result["verdict"] == verdict, result["explanation"]
+    expected = "fail" if verdict == "forged" else "pass"
+    assert result["by_id"]["qr"] == expected and (verdict != "forged" or result["by_id"]["pixels"] == "fail")

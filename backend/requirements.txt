@@ -6,6 +6,7 @@ numpy>=1.26
 pillow>=10.3
 opencv-python-headless>=4.10
 pypdfium2>=4.30
+zxing-cpp>=2.2
 rapidfuzz>=3.9
 rapidocr>=3.4
 onnxruntime>=1.20

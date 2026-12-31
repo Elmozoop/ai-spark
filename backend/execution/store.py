@@ -1,4 +1,4 @@
-"""Scan history in SQLite. Stores outcomes only: no images, file names or personal details."""
+"""Scan history in SQLite. Stores outcomes and review decisions: no images, file names or document text."""
 
 import json
 import sqlite3
@@ -18,12 +18,25 @@ CREATE INDEX IF NOT EXISTS scans_created ON scans (created_at DESC);
 """
 
 
+# Added after the first release, so existing databases gain them on startup.
+NEW_COLUMNS = {"decision": "TEXT", "note": "TEXT NOT NULL DEFAULT ''", "decided_at": "TEXT"}
+AWAITING_REVIEW = "verdict = 'suspicious' AND decision IS NULL"
+
+
+def _record(row: sqlite3.Row) -> ScanRecord:
+    return ScanRecord(**{**dict(row), "signals": json.loads(row["signals"])})
+
+
 class ScanStore:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
         with self._connect() as db:
             db.executescript(SCHEMA)
+            existing = {row["name"] for row in db.execute("PRAGMA table_info(scans)")}
+            for name, definition in NEW_COLUMNS.items():
+                if name not in existing:
+                    db.execute(f"ALTER TABLE scans ADD COLUMN {name} {definition}")
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
@@ -39,7 +52,8 @@ class ScanStore:
         statuses = json.dumps({s.id: s.status for s in result.signals})
         with self._connect() as db:
             db.execute(
-                "INSERT INTO scans VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO scans (id, created_at, doc_type, verdict, score, duration_ms, signals)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (
                     result.id,
                     result.created_at,
@@ -51,12 +65,19 @@ class ScanStore:
                 ),
             )
 
-    def list(self, limit: int, offset: int, verdict: str | None, doc_type: str | None) -> tuple[int, list[ScanRecord]]:
+    def list(
+        self, limit: int, offset: int, verdict: str | None, doc_type: str | None, review: str | None = None
+    ) -> tuple[int, list[ScanRecord]]:
         clauses, args = [], []
         for column, value in (("verdict", verdict), ("doc_type", doc_type)):
             if value:
                 clauses.append(f"{column} = ?")
                 args.append(value)
+        if review == "awaiting":
+            clauses.append(AWAITING_REVIEW)
+        elif review:
+            clauses.append("decision = ?")
+            args.append(review)
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         with self._connect() as db:
             total = db.execute(f"SELECT COUNT(*) FROM scans {where}", args).fetchone()[0]
@@ -64,7 +85,18 @@ class ScanStore:
                 f"SELECT * FROM scans {where} ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?",
                 [*args, limit, offset],
             ).fetchall()
-        return total, [ScanRecord(**{**dict(r), "signals": json.loads(r["signals"])}) for r in rows]
+        return total, [_record(row) for row in rows]
+
+    def decide(self, scan_id: str, decision: str, note: str) -> ScanRecord | None:
+        """Record a reviewer's decision, replacing any earlier one. None when the scan is unknown."""
+        now = datetime.now(UTC).isoformat(timespec="seconds")
+        with self._connect() as db:
+            db.execute(
+                "UPDATE scans SET decision = ?, note = ?, decided_at = ? WHERE id = ?",
+                (decision, note.strip(), now, scan_id),
+            )
+            row = db.execute("SELECT * FROM scans WHERE id = ?", (scan_id,)).fetchone()
+        return _record(row) if row else None
 
     def clear(self) -> int:
         with self._connect() as db:
@@ -80,6 +112,7 @@ class ScanStore:
                     "SELECT verdict, COUNT(*) FROM scans WHERE created_at >= ? GROUP BY verdict", (since,)
                 ).fetchall()
             )
+            awaiting = db.execute(f"SELECT COUNT(*) FROM scans WHERE {AWAITING_REVIEW}").fetchone()[0]
             signals: dict[str, dict[str, int]] = {}
             for (raw,) in db.execute("SELECT signals FROM scans"):
                 for name, status in json.loads(raw).items():
@@ -93,5 +126,6 @@ class ScanStore:
             "average_duration_ms": round(duration or 0),
             "verdicts": {n: verdicts.get(n, 0) for n in names},
             "last_24h": {n: recent.get(n, 0) for n in names},
+            "awaiting_review": awaiting,
             "signals": signals,
         }
