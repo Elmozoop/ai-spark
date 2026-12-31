@@ -1,190 +1,107 @@
-# Satya AI
+# Satya KYC
 
-### Multi-Layer Document Fraud Detection System 🚀
+Satya KYC checks whether an Indian identity document looks genuine **before** it is used for KYC. It reads the
+printed text, looks for signs of editing, compares the QR code with what is printed, and returns a risk score
+with the reasons behind it.
 
----
+Everything runs on your own machine. No document is sent to an outside service, and no API key is needed.
 
-##  Overview
+> **This is a screening aid, not legal proof.** The score comes from hand-written rules, tested on synthetic
+> documents only. Its accuracy on real documents has not been measured.
 
-AuthentiScan AI is a **multi-layer forensic document verification system** designed to detect **tampered or forged identity documents before KYC verification**.
+## What it checks
 
-Unlike traditional systems that only verify identity, our solution ensures the **authenticity of the document itself** using a combination of **image forensics, cross-validation, and explainable AI**.
+| Check | What it does |
+|---|---|
+| Image quality | Rejects damaged, tiny or very blurry files |
+| Document type | Recognises Aadhaar, PAN, passport, salary slip and utility bill from the text |
+| Number and field rules | Aadhaar checksum, PAN format, passport check digits, salary slip arithmetic, impossible birth dates |
+| Pixel tampering | Finds pasted regions in JPEG files from their compression history |
+| File metadata | Finds traces of editing software and date problems |
+| QR code vs printed text | Compares name, date of birth and the last 4 digits of the Aadhaar number |
 
----
+| Score | Verdict | Meaning |
+|---|---|---|
+| 0–30 | Genuine | No signs of tampering were found |
+| 31–65 | Suspicious | A person should review it |
+| 66–100 | Forged | Strong evidence that it was altered or is invalid |
 
-##  Problem Statement
+A check that cannot run is reported as "not checked" and does not count towards the score. A document whose text
+could not be verified is never approved automatically.
 
-Fraudulent documents (edited IDs, fake photos, mismatched data) are a major entry point for:
+## Run it
 
-* Financial fraud
-*  Fake KYC onboarding
-*  Identity theft
+You need Python 3.11 or newer and Node.js 20.9 or newer.
 
-Most systems assume documents are genuine — we challenge that assumption.
+**Backend** (http://localhost:8000, interactive API docs at `/docs`)
 
----
-
-##  Solution
-
-We built a **real-time fraud detection pipeline** that:
-
-* Validates document integrity
-* Cross-checks multiple signals
-* Generates a fraud score
-* Provides a clear explanation
-
----
-
-## ⚙️ Key Features
-
-###  Multi-Signal Verification
-
-* OCR Text Extraction 
-* QR Code Validation 
-* Image Forensics (ELA Heatmap) 
-* Metadata Analysis 
-* Optional Face/Voice Checks 
-
----
-
-### 🔄 Cross-Validation Engine (Core Innovation )
-
-> Signals verify each other instead of working independently
-
-Example:
-
-* QR → “Ramesh”
-* OCR → “Rajesh”
-   🚨 Fraud detected instantly
-
----
-
-###  Fraud Scoring System
-
-* Weighted multi-signal scoring (0–100)
-* Dynamic weight redistribution
-* Boost for high-confidence mismatches
-
----
-
-###  Explainable AI (RAG Layer)
-
-* Human-readable output
-* RBI-compliant reasoning
-* Example:
-
-  > “QR name does not match printed name — high confidence fraud detected.”
-
----
-
-###  Adversarial Robustness
-
-* Preprocessing defense (denoise, re-encode)
-* Multi-layer validation
-* No reliance on single model
-
----
-
-##  System Architecture
-
-```
-Input → Quality Check → Preprocessing → Multi-Agent Analysis  
-      → Cross Validation → Scoring Engine → Explanation → Audit Log
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate        # macOS and Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload
 ```
 
----
+**Frontend** (http://localhost:3000), in a second terminal
 
-##  Tech Stack
-
-###  Backend
-
-*  Python
-*  FastAPI (Async API)
-*  Uvicorn
-*  SQLAlchemy
-
-###  AI / ML
-
-*  EasyOCR (Text Extraction)
-*  HuggingFace Models (Deepfake Detection)
-*  OpenCV (Image Processing + ELA)
-*  Gemini API (Explainability)
-
-###  Other Tools
-
-* QR Decoder (pyzbar)
-* Fuzzy Matching (RapidFuzz)
-* EXIF Analysis
-
----
-
-## 🔬 How It Works
-
-1️⃣ Upload Document 📤
-2️⃣ Quality Validation (blur, resolution)
-3️⃣ OCR + QR Extraction
-4️⃣ Image Forensics (ELA)
-5️⃣ Cross-validation between signals
-6️⃣ Fraud Score Calculation
-7️⃣ Explainable Output Generation
-
----
-
-##  Example Output
-
-```json
-{
-  "fraud_score": 82,
-  "decision": "REJECTED",
-  "reason": "QR name does not match printed name",
-  "confidence": 0.94
-}
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
----
+If a dependency has no build for your Python version yet, use Python 3.13. That is the version used for testing.
+Optional settings are listed in [.env.example](.env.example).
 
-##  What Makes Us Different
+## API
 
-| Traditional KYC   | AuthentiScan AI                |
-| ----------------- | ------------------------------ |
-| Verifies identity | Verifies document authenticity |
-| Single signal     | Multi-signal fusion            |
-| Black-box output  | Explainable reasoning          |
-| API dependent     | Works offline                  |
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/analyze` | Check a document. Form fields: `file`, and optionally `doc_type` |
+| `GET /api/scans` | Scan history, with `limit`, `offset`, `verdict` and `doc_type` |
+| `DELETE /api/scans` | Delete the scan history |
+| `GET /api/stats` | Totals for the analytics page |
+| `GET /api/health` | Server status, and whether text recognition is available |
 
----
+```bash
+curl -F "file=@document.jpg" http://localhost:8000/api/analyze
+```
 
-##  Use Cases
+## Test it
 
-*  Banking & KYC Verification
-* Fintech Onboarding
-* Identity Fraud Detection
-* Document Authentication Systems
+```bash
+cd backend && pip install -r requirements-dev.txt && pytest
+cd frontend && npm run lint && npm run build
+```
 
----
+## Privacy
 
-##  Future Scope
+The scan history holds the date, document type, verdict, score, duration and the outcome of each check. Images,
+file names, names and ID numbers are never saved. ID numbers are masked before they reach the browser.
 
-*  Blockchain-based audit logs
-*  Learned weight optimization
-*  Real-time API deployment at scale
-*  Advanced deepfake detection
+## Known limits
 
----
+- **There is no login.** Add authentication before putting the API on a public network.
+- Pixel tampering works only on JPEG files, and only when the edit was saved at a clearly higher quality than the
+  original. PNG and PDF files need a matching QR code to be approved.
+- The digital signature inside Aadhaar QR codes is not verified, so a forged QR code that matches forged text
+  passes that check.
+- PDF files are checked on the first page only.
+- Face matching, deepfake detection and font analysis are not implemented.
 
+## Project layout
 
+```
+backend/
+  main.py          API
+  execution/       pipeline stages
+  directives/      how the pipeline is meant to behave
+  tests/
+frontend/src/
+  app/             pages
+  components/
+  lib/             API client and display helpers
+```
 
----
-
-##  Conclusion
-
-> “We don’t just verify identity —
-> we verify whether the document itself can be trusted.”
-
----
-
-##  If you like this project
-
-Give it a ⭐ on GitHub and support our work!
-
----
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how the stages fit together.
