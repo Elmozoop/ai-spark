@@ -24,3 +24,8 @@ yarn-error.log
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Backend data and caches
+backend/data/
+.pytest_cache/
+.ruff_cache/
