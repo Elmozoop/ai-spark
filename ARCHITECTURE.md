@@ -12,7 +12,7 @@ flowchart TD
     D --> E[Cross-validation<br/>QR data against printed text]
     E --> F[Scoring<br/>weights, floors, verdict, explanation]
     F --> G[Result shown in the dashboard]
-    F --> H[(SQLite history<br/>outcomes only)]
+    F --> H[(SQLite history<br/>outcomes and reviews)]
 ```
 
 ## Signals

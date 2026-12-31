@@ -55,12 +55,22 @@ npm run dev
 
 Optional settings are listed in [.env.example](.env.example).
 
+## Try it
+
+The dashboard has three sample cards: an untouched one, one saved in Photoshop, and one with the name and photo
+swapped. They are drawn by `backend/execution/make_samples.py`, marked as specimens, and use an invented person and
+a test number.
+
+After a scan, a reviewer can approve or reject the document and download a PDF report. The decision is kept next to
+the verdict and never changes it.
+
 ## API
 
 | Endpoint | Purpose |
 |---|---|
 | `POST /api/analyze` | Check a document. Form fields: `file`, and optionally `doc_type` |
-| `GET /api/scans` | Scan history, with `limit`, `offset`, `verdict` and `doc_type` |
+| `GET /api/scans` | Scan history, with `limit`, `offset`, `verdict`, `doc_type` and `review` |
+| `PUT /api/scans/{id}/decision` | Record a review: `decision` (`approved` or `rejected`) and an optional `note` |
 | `DELETE /api/scans` | Delete the scan history |
 | `GET /api/stats` | Totals for the analytics page |
 | `GET /api/health` | Server status, and whether text recognition is available |
@@ -76,10 +86,24 @@ cd backend && uv pip install -r requirements-dev.txt && pytest
 cd frontend && npm run lint && npm run build
 ```
 
+The browser tests cover the main flows from upload to report. They use their own ports and a temporary database.
+
+```bash
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+To use a browser you already have instead, set `PLAYWRIGHT_CHANNEL` to `msedge` or `chrome`.
+
 ## Privacy
 
-The scan history holds the date, document type, verdict, score, duration and the outcome of each check. Images,
-file names, names and ID numbers are never saved. ID numbers are masked before they reach the browser.
+The scan history holds the date, document type, verdict, score, duration, the outcome of each check, and any review
+decision with its note. Images, file names and the text on the document are never saved. A note is free text, so
+reviewers should leave personal details out of it. In the extracted text, ID numbers are masked to the last 4 digits.
+
+The PDF report is built in the browser. It contains the name and date of birth that were read, so treat it as
+personal data.
 
 ## Known limits
 
