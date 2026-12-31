@@ -1,4 +1,4 @@
-import { ShieldAlert, ShieldCheck, Activity, Users, Search, Bell } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, Activity } from 'lucide-react';
 
 export default function DashboardPreview() {
   return (
@@ -17,24 +17,21 @@ export default function DashboardPreview() {
             </div>
             <h2 className="text-stone-900 font-medium tracking-tight">Risk Overview</h2>
           </div>
-          <div className="flex items-center gap-4">
-            <Bell className="w-5 h-5 text-stone-400 hover:text-stone-600 cursor-pointer transition-colors" />
-          </div>
+          <span className="text-xs font-medium text-stone-500">Sample data</span>
         </div>
 
         {/* Stats Row */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           {[
-            { label: 'Total Processed', value: '4,102', trend: '+12%', color: 'text-stone-900' },
-            { label: 'Pending Review', value: '23', trend: '-2%', color: 'text-amber-600' },
-            { label: 'Auto-Approved', value: '3,840', trend: '+15%', color: 'text-green-600' },
-            { label: 'Rejected (Fake)', value: '239', trend: '+5%', color: 'text-red-500' },
+            { label: 'Total Processed', value: '4,102', color: 'text-stone-900' },
+            { label: 'Pending Review', value: '23', color: 'text-amber-600' },
+            { label: 'Auto-Approved', value: '3,840', color: 'text-green-600' },
+            { label: 'Rejected (Fake)', value: '239', color: 'text-red-500' },
           ].map((stat, i) => (
             <div key={i} className="p-4 rounded-xl bg-stone-50 border border-stone-100 shadow-sm">
               <p className="text-sm tracking-wide text-stone-500 mb-2">{stat.label}</p>
               <div className="flex items-end justify-between">
                 <span className={`text-2xl font-semibold ${stat.color}`}>{stat.value}</span>
-                <span className={`text-xs font-medium ${stat.trend.startsWith('+') ? 'text-green-600' : 'text-red-500'}`}>{stat.trend}</span>
               </div>
             </div>
           ))}
@@ -47,7 +44,7 @@ export default function DashboardPreview() {
             <div className="p-6 rounded-xl bg-white shadow-sm border border-stone-200 h-64 relative overflow-hidden">
                <h3 className="text-sm font-medium text-stone-600 mb-4">Fraud Score Trend</h3>
                <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-orange-500/5 to-transparent flex items-end px-6 pb-6 gap-2">
-                 {/* Fake Chart Bars */}
+                 {/* Sample chart */}
                  {[40, 65, 30, 80, 45, 20, 90, 50, 60, 30, 40, 70].map((h, i) => (
                    <div key={i} className="flex-1 rounded-t-sm bg-orange-400/50 hover:bg-orange-500 transition-colors" style={{ height: `${h}%` }}></div>
                  ))}
@@ -60,9 +57,9 @@ export default function DashboardPreview() {
                </div>
                <div className="p-2 space-y-1">
                  {[
-                   { name: 'Aadhaar Card - John Doe', id: 'DOC-1029', status: 'Forged', score: 92 },
-                   { name: 'PAN Card - Jane Smith', id: 'DOC-1028', status: 'Clean', score: 12 },
-                   { name: 'Passport - M. Kumar', id: 'DOC-1027', status: 'Manual', score: 48 },
+                   { name: 'Aadhaar Card', id: 'DOC-1029', status: 'Forged', score: 92 },
+                   { name: 'PAN Card', id: 'DOC-1028', status: 'Genuine', score: 12 },
+                   { name: 'Passport', id: 'DOC-1027', status: 'Suspicious', score: 48 },
                  ].map((doc, i) => (
                    <div key={i} className="flex items-center justify-between p-3 rounded-lg hover:bg-stone-50 transition-colors border border-transparent hover:border-stone-100">
                      <div className="flex items-center gap-3">
@@ -77,7 +74,7 @@ export default function DashboardPreview() {
                      <div className="flex items-center gap-4">
                        <span className={`text-xs px-2 py-1 rounded border font-medium
                          ${doc.status === 'Forged' ? 'bg-red-50 border-red-200 text-red-600' : 
-                           doc.status === 'Clean' ? 'bg-green-50 border-green-200 text-green-700' : 
+                           doc.status === 'Genuine' ? 'bg-green-50 border-green-200 text-green-700' : 
                            'bg-amber-50 border-amber-200 text-amber-700'}`}>
                          {doc.status}
                        </span>
@@ -102,7 +99,7 @@ export default function DashboardPreview() {
                   </div>
                   <span className="text-lg font-bold text-red-600">89</span>
                 </div>
-                <p className="text-xs text-red-600/80 mb-3 leading-relaxed">Found multiple anomalies in DOC-1033. EXIF metadata mismatch and layout tampering detected.</p>
+                <p className="text-xs text-red-600/80 mb-3 leading-relaxed">Found multiple anomalies in DOC-1033. The QR code and printed name do not match.</p>
                 <div className="h-1.5 w-full bg-red-100 rounded-full overflow-hidden">
                   <div className="h-full bg-gradient-to-r from-red-500 to-red-400 w-[89%] rounded-full"></div>
                 </div>
@@ -115,25 +112,9 @@ export default function DashboardPreview() {
                     <span className="text-sm font-medium text-amber-700 tracking-tight">Blur Detected</span>
                   </div>
                 </div>
-                <p className="text-xs text-amber-700/80 leading-relaxed">DOC-1044 rejected at Integrity Validation Layer (Laplacian variance low).</p>
+                <p className="text-xs text-amber-700/80 leading-relaxed">DOC-1044 was rejected because the photo is too blurry to check.</p>
               </div>
               
-              <div className="p-4 rounded-lg bg-stone-50 border border-stone-100 mt-6">
-                 <h4 className="text-xs font-medium text-stone-600 mb-3 uppercase tracking-wider">Model Accuracy</h4>
-                 <div className="space-y-3">
-                   {['OCR Field Matching', 'Face Alignment', 'QR Decoding'].map((lbl, i) => (
-                     <div key={i} className="space-y-1">
-                       <div className="flex justify-between text-xs text-stone-500 font-medium">
-                         <span>{lbl}</span>
-                         <span>99.{i + 7}%</span>
-                       </div>
-                       <div className="h-1 w-full bg-stone-200 rounded-full">
-                         <div className="h-full bg-green-500 rounded-full" style={{ width: `99.${i + 7}%` }}></div>
-                       </div>
-                     </div>
-                   ))}
-                 </div>
-              </div>
             </div>
           </div>
         </div>

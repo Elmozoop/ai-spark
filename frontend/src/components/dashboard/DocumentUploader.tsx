@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { UploadCloud, File, CheckCircle2, Shield, ScanEye, Cpu, Fingerprint, GitCompareArrows, IndianRupee } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { File as FileIcon, Fingerprint, GitCompareArrows, ScanEye, Shield, UploadCloud } from 'lucide-react';
+import { analyzeDocument, type AnalysisResult } from '@/lib/api';
 import AnalysisResults from './AnalysisResults';
+import ErrorNotice from './ErrorNotice';
 
 const DOC_TYPES = [
   { id: 'auto', label: 'Auto-detect' },
@@ -14,296 +16,134 @@ const DOC_TYPES = [
   { id: 'utility', label: 'Utility Bill' },
 ];
 
-const BASE_PIPELINE_STEPS = [
-  { label: 'Validating document integrity...', icon: Shield, sublabel: 'Checking resolution, blur, MIME type' },
-  { label: 'Classifying document type...', icon: ScanEye, sublabel: 'OCR keyword recognition & template matching' },
-  { label: 'Extracting OCR text fields...', icon: Cpu, sublabel: 'Parsing Name, DOB, ID Number, Address' },
-  { label: 'Running ELA forensic heatmap...', icon: Fingerprint, sublabel: 'Error Level Analysis & pixel tampering' },
-  { label: 'EXIF metadata forensics...', icon: Fingerprint, sublabel: 'Checking for Photoshop traces & anomalies' },
-  { label: 'Cross-validating OCR ↔ QR data...', icon: GitCompareArrows, sublabel: 'Correlating printed fields against embedded data' },
-  { label: 'Computing weighted fraud score...', icon: Shield, sublabel: 'Aggregating multi-agent confidence signals' },
+const CHECKS = [
+  { icon: Shield, label: 'File quality' },
+  { icon: ScanEye, label: 'Text, numbers and checksums' },
+  { icon: Fingerprint, label: 'Pixel tampering and metadata' },
+  { icon: GitCompareArrows, label: 'QR code against printed text' },
 ];
 
-const PAYSLIP_STEP = {
-  label: 'Verifying income & employer fields...',
-  icon: IndianRupee,
-  sublabel: 'Checking gross pay, deductions, employer PAN & PF number consistency',
-};
+const MAX_BYTES = 10 * 1024 * 1024;
+const ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf';
 
-export default function DocumentUploader() {
+export default function DocumentUploader({ onScanned }: { onScanned?: () => void }) {
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [analyzing, setAnalyzing] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [resultReady, setResultReady] = useState(false);
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [docType, setDocType] = useState('auto');
-  const dropRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const controller = useRef<AbortController | null>(null);
 
-  const PIPELINE_STEPS = docType === 'payslip'
-    ? [...BASE_PIPELINE_STEPS.slice(0, 3), PAYSLIP_STEP, ...BASE_PIPELINE_STEPS.slice(3)]
-    : BASE_PIPELINE_STEPS;
+  useEffect(() => () => controller.current?.abort(), []);
 
-  const processFile = useCallback((f: File) => {
-    setFile(f);
-    // generate preview for images
-    if (f.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onload = (e) => setPreview(e.target?.result as string);
-      reader.readAsDataURL(f);
+  const scan = async (selected: File) => {
+    setError(null);
+    if (!/\.(jpe?g|png|webp|pdf)$/i.test(selected.name)) {
+      setError('Please choose a JPEG, PNG, WebP or PDF file.');
+      return;
     }
-    simulateAnalysis();
-  }, []);
-
-  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      processFile(e.target.files[0]);
+    if (selected.size > MAX_BYTES) {
+      setError('This file is larger than 10 MB.');
+      return;
+    }
+    const current = new AbortController();
+    controller.current = current;
+    setFile(selected);
+    try {
+      setResult(await analyzeDocument(selected, docType, current.signal));
+      onScanned?.();
+    } catch (reason) {
+      if (current.signal.aborted) return;
+      setError(reason instanceof Error ? reason.message : 'The analysis failed.');
+      setFile(null);
     }
   };
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      processFile(e.dataTransfer.files[0]);
-    }
-  }, [processFile]);
-
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  }, []);
-
-  const handleDragLeave = useCallback(() => {
-    setIsDragging(false);
-  }, []);
-
-  const simulateAnalysis = () => {
-    setAnalyzing(true);
-    setCurrentStep(0);
-    setResultReady(false);
-    
-    let step = 0;
-    const interval = setInterval(() => {
-      step++;
-      if (step >= PIPELINE_STEPS.length) {
-        clearInterval(interval);
-        setTimeout(() => {
-          setAnalyzing(false);
-          setResultReady(true);
-        }, 600);
-        return;
-      }
-      setCurrentStep(step);
-    }, 550);
-  };
-
-  const resetUploader = () => {
+  const reset = () => {
+    controller.current?.abort();
     setFile(null);
-    setPreview(null);
-    setResultReady(false);
-    setCurrentStep(0);
+    setResult(null);
+    setError(null);
   };
 
-  if (resultReady) {
-    return (
-      <AnalysisResults 
-        fileName={file?.name || 'Document'} 
-        preview={preview}
-        onReset={resetUploader} 
-        isForged={file?.name.toLowerCase().includes('forge') ? true : false}
-        docType={docType}
-      />
-    );
-  }
-
-  const progress = analyzing ? ((currentStep + 1) / PIPELINE_STEPS.length) * 100 : 0;
+  if (result) return <AnalysisResults fileName={file?.name ?? 'Document'} result={result} onReset={reset} />;
 
   return (
     <motion.div
-      ref={dropRef}
-      onDrop={handleDrop}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsDragging(false);
+        const dropped = event.dataTransfer.files[0];
+        if (dropped && !file) void scan(dropped);
+      }}
+      onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
+      onDragLeave={() => setIsDragging(false)}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={`
-        w-full h-full min-h-[520px] flex flex-col justify-center items-center rounded-3xl relative overflow-hidden
-        transition-all duration-500 ease-out shadow-sm
-        ${isDragging 
-          ? 'bg-orange-50/50 border-2 border-orange-500 shadow-[0_0_60px_rgba(249,115,22,0.15)]' 
-          : 'bg-white border-2 border-dashed border-stone-200 hover:border-orange-400'}
-      `}
+      transition={{ duration: 0.4 }}
+      className={`flex min-h-[520px] w-full flex-col items-center justify-center rounded-3xl border-2 px-6 py-10 shadow-sm transition-colors duration-300 ${
+        isDragging ? 'border-orange-500 bg-orange-50' : 'border-dashed border-stone-200 bg-white hover:border-orange-400'
+      }`}
     >
-      {/* Animated background glow */}
-      <div className={`absolute inset-0 pointer-events-none transition-opacity duration-700 ${isDragging ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-orange-500/10 rounded-full blur-[100px]" />
-      </div>
-      <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-orange-500/[0.03] to-transparent pointer-events-none" />
-
-      <AnimatePresence mode="wait">
-        {!analyzing ? (
-          /* ─── IDLE STATE ─── */
-          <motion.div
-            key="idle"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.4 }}
-            className="flex flex-col items-center px-10 z-10"
-          >
-            <motion.div 
-              animate={{ y: isDragging ? -8 : 0 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              className={`w-24 h-24 rounded-2xl mb-8 flex items-center justify-center transition-colors duration-300 border
-                ${isDragging ? 'bg-orange-100 border-orange-200 shadow-[0_0_30px_rgba(249,115,22,0.2)]' : 'bg-stone-50 border-stone-100'}
-              `}
-            >
-              <UploadCloud className={`w-12 h-12 transition-colors duration-300 ${isDragging ? 'text-orange-500' : 'text-stone-400'}`} />
-            </motion.div>
-
-            <h3 className="text-2xl font-bold text-stone-900 mb-2 tracking-tight">
-              {isDragging ? 'Release to Scan' : 'Drop KYC Document Here'}
-            </h3>
-            <p className="text-sm text-stone-500 text-center max-w-sm mb-6 leading-relaxed">
-              Supports <span className="text-stone-800 font-medium">Aadhaar</span>, <span className="text-stone-800 font-medium">PAN</span>, <span className="text-stone-800 font-medium">Passport</span>, <span className="text-stone-800 font-medium">Salary Slips</span>, and <span className="text-stone-800 font-medium">Utility Bills</span>.
-              <br />JPEG, PNG, or PDF up to 10MB.
-            </p>
-
-            {/* Document Type Selector */}
-            <div className="flex flex-wrap justify-center gap-2 mb-8">
-              {DOC_TYPES.map((type) => (
-                <button
-                  key={type.id}
-                  onClick={() => setDocType(type.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200 ${
-                    docType === type.id
-                      ? type.id === 'payslip'
-                        ? 'bg-amber-100 border-amber-200 text-amber-700'
-                        : 'bg-orange-100 border-orange-200 text-orange-700'
-                      : 'bg-white border-stone-200 text-stone-500 hover:border-stone-300 hover:text-stone-800'
-                  }`}
-                >
-                  {type.id === 'payslip' && <IndianRupee className="w-3 h-3 inline mr-1 -mt-0.5" />}
-                  {type.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Payslip hint */}
-            <AnimatePresence>
-              {docType === 'payslip' && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  className="flex items-center gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 mb-6"
-                >
-                  <IndianRupee className="w-3.5 h-3.5 flex-shrink-0" />
-                  Salary Slip mode: income verification & employer PAN checks will run
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <label className="relative cursor-pointer group shadow-sm">
-              <div className="absolute -inset-1 bg-gradient-to-r from-orange-400 to-red-400 rounded-xl blur-sm opacity-30 group-hover:opacity-60 transition-opacity" />
-              <div className="relative bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3.5 px-10 rounded-xl transition-all flex items-center gap-2 shadow-md">
-                <UploadCloud className="w-5 h-5" />
-                Browse Files
-              </div>
-              <input type="file" className="hidden" accept="image/*,.pdf" onChange={handleUpload} />
-            </label>
-          </motion.div>
-        ) : (
-          /* ─── SCANNING STATE ─── */
-          <motion.div
-            key="scanning"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="flex flex-col items-center w-full max-w-lg px-6 z-10"
-          >
-            {/* Scanning Icon */}
-            <div className="relative w-20 h-20 mb-10">
-              <div className="absolute inset-0 rounded-full border-[3px] border-stone-100" />
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}
-                className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-orange-500 border-r-orange-500/50"
-              />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <File className="w-7 h-7 text-orange-500" />
-              </div>
-              {/* Pulse ring */}
-              <motion.div 
-                animate={{ scale: [1, 1.5], opacity: [0.4, 0] }}
-                transition={{ repeat: Infinity, duration: 1.5, ease: 'easeOut' }}
-                className="absolute inset-0 rounded-full border-2 border-orange-500/30"
-              />
-            </div>
-
-            {/* Step-by-step pipeline readout */}
-            <div className="w-full space-y-2 mb-8">
-              {PIPELINE_STEPS.map((step, i) => {
-                const Icon = step.icon;
-                const isActive = i === currentStep;
-                const isDone = i < currentStep;
-                return (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: i <= currentStep ? 1 : 0.25, x: 0 }}
-                    transition={{ delay: i * 0.08, duration: 0.3 }}
-                    className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-300 ${
-                      isActive ? 'bg-orange-50 border border-orange-200' : 
-                      isDone ? 'bg-stone-50 border border-transparent' : 
-                      'border border-transparent'
-                    }`}
-                  >
-                    <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
-                      {isDone ? (
-                        <CheckCircle2 className="w-5 h-5 text-green-600" />
-                      ) : isActive ? (
-                        <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}>
-                          <Icon className="w-5 h-5 text-orange-500" />
-                        </motion.div>
-                      ) : (
-                        <Icon className="w-5 h-5 text-stone-400" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-medium truncate ${isActive ? 'text-orange-700' : isDone ? 'text-stone-500' : 'text-stone-400'}`}>
-                        {step.label}
-                      </p>
-                      {isActive && (
-                        <motion.p
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          className="text-xs text-stone-500 mt-0.5"
-                        >
-                          {step.sublabel}
-                        </motion.p>
-                      )}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            {/* Progress bar */}
-            <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-orange-400 via-red-400 to-orange-500 rounded-full"
-                initial={{ width: '0%' }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.4, ease: 'easeOut' }}
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {file ? (
+        <div role="status" className="flex w-full max-w-md flex-col items-center">
+          <div className="relative mb-8 flex h-20 w-20 items-center justify-center">
+            <div className="absolute inset-0 animate-spin rounded-full border-[3px] border-stone-100 border-t-orange-500" />
+            <FileIcon className="h-7 w-7 text-orange-500" />
+          </div>
+          <h3 className="mb-1 text-xl font-bold text-stone-900">Analysing your document</h3>
+          <p className="mb-6 max-w-full truncate text-sm text-stone-500">{file.name}</p>
+          <ul className="mb-8 w-full space-y-2">
+            {CHECKS.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-3 rounded-xl border border-stone-100 bg-stone-50 px-4 py-2.5 text-sm text-stone-600">
+                <Icon className="h-5 w-5 text-orange-500" /> {label}
+              </li>
+            ))}
+          </ul>
+          <button onClick={reset} className="text-sm font-semibold text-stone-500 underline underline-offset-4 hover:text-stone-900">Cancel</button>
+        </div>
+      ) : (
+        <>
+          <div className={`mb-8 flex h-24 w-24 items-center justify-center rounded-2xl border transition-colors ${isDragging ? 'border-orange-200 bg-orange-100 text-orange-500' : 'border-stone-100 bg-stone-50 text-stone-400'}`}>
+            <UploadCloud className="h-12 w-12" />
+          </div>
+          <h3 className="mb-2 text-center text-2xl font-bold tracking-tight text-stone-900">{isDragging ? 'Release to scan' : 'Drop a KYC document here'}</h3>
+          <p className="mb-6 max-w-sm text-center text-sm leading-relaxed text-stone-500">
+            JPEG, PNG, WebP or PDF, up to 10 MB. Send the original file if you can, because screenshots hide signs of editing.
+          </p>
+          <div role="group" aria-label="Document type" className="mb-8 flex flex-wrap justify-center gap-2">
+            {DOC_TYPES.map((type) => (
+              <button
+                key={type.id}
+                onClick={() => setDocType(type.id)}
+                aria-pressed={docType === type.id}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  docType === type.id ? 'border-orange-200 bg-orange-100 text-orange-700' : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300 hover:text-stone-800'
+                }`}
+              >
+                {type.label}
+              </button>
+            ))}
+          </div>
+          <button onClick={() => inputRef.current?.click()} className="flex items-center gap-2 rounded-xl bg-orange-600 px-10 py-3.5 font-semibold text-white shadow-md transition-colors hover:bg-orange-700">
+            <UploadCloud className="h-5 w-5" /> Browse files
+          </button>
+          <input
+            ref={inputRef}
+            type="file"
+            className="hidden"
+            aria-label="Choose a document"
+            accept={ACCEPT}
+            onChange={(event) => {
+              const chosen = event.target.files?.[0];
+              event.target.value = ''; // lets the same file be chosen again
+              if (chosen) void scan(chosen);
+            }}
+          />
+          {error && <div className="mt-6 w-full max-w-lg"><ErrorNotice message={error} /></div>}
+        </>
+      )}
     </motion.div>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Sparkles, Globe } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import BrandName from './BrandName';
 import { useLanguage } from './LanguageContext';
 
@@ -10,7 +10,7 @@ export default function Navbar() {
 
   return (
     <nav className="navbar-enter fixed top-0 w-full z-50 border-b border-stone-200 bg-white/80 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 group">
@@ -26,10 +26,8 @@ export default function Navbar() {
         {/* Nav links */}
         <div className="hidden md:flex items-center gap-8 text-sm font-medium text-stone-500">
           {[
-            { label: t.navbar.products,   href: '#solutions' },
-            { label: t.navbar.useCases,   href: '#features' },
-            { label: 'Integrations',      href: '#integrations' },
-            { label: 'Pricing',           href: '#pricing' },
+            { label: t.navbar.preview, href: '#preview' },
+            { label: t.navbar.features, href: '#features' },
           ].map(({ label, href }, i) => (
             <Link
               key={label}
@@ -43,7 +41,7 @@ export default function Navbar() {
         </div>
 
         {/* Right side Actions */}
-        <div className="flex items-center gap-6 animate-fade-in delay-500">
+        <div className="flex items-center gap-3 sm:gap-6 animate-fade-in delay-500">
           
           {/* Language Switcher Toggle */}
           <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-stone-100 border border-stone-200 text-[10px] font-bold text-stone-500">
@@ -63,7 +61,7 @@ export default function Navbar() {
 
           <Link
             href="/dashboard"
-            className="px-4 py-2 rounded-lg bg-white hover:bg-orange-600/90 text-sm font-medium text-stone-800 hover:text-white border border-stone-200 hover:border-orange-500/50 transition-all duration-300 hover:shadow-[0_0_14px_rgba(249,115,22,0.3)] hover:-translate-y-0.5 active:translate-y-0"
+            className="whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg bg-white hover:bg-orange-600/90 text-sm font-medium text-stone-800 hover:text-white border border-stone-200 hover:border-orange-500/50 transition-all duration-300 hover:shadow-[0_0_14px_rgba(249,115,22,0.3)] hover:-translate-y-0.5 active:translate-y-0"
           >
              {t.navbar.startFree}
           </Link>

@@ -1,27 +1,23 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { MotionConfig } from "framer-motion";
+import { LanguageProvider } from "@/components/LanguageContext";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Satya KYC | Intelligent Document Verification",
-  description: "Satya KYC — the operating system for modern KYC. Centralised fraud detection, forgery analysis, and multi-agent cross-validation.",
+  title: "Satya KYC | Document Verification",
+  description: "Satya KYC checks Indian identity documents for tampering with OCR, image forensics and QR cross-validation.",
 };
 
-import { LanguageProvider } from "@/components/LanguageContext";
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${inter.className} bg-slate-950 text-slate-50 antialiased min-h-screen selection:bg-indigo-500/30`}>
-        <LanguageProvider>
-          {children}
-        </LanguageProvider>
+    <html lang="en">
+      <body className={`${inter.className} min-h-screen antialiased selection:bg-orange-200`}>
+        <MotionConfig reducedMotion="user">
+          <LanguageProvider>{children}</LanguageProvider>
+        </MotionConfig>
       </body>
     </html>
   );

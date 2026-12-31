@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import DashboardPreview from './DashboardPreview';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import BrandName from './BrandName';
 import { useLanguage } from './LanguageContext';
 
@@ -74,7 +74,7 @@ export default function Hero() {
         </div>
 
         {/* Mockup Dashboard — floats gently */}
-        <div className="animate-scale-in delay-600 animate-float">
+        <div id="preview" className="animate-scale-in delay-600 scroll-mt-20">
           <DashboardPreview />
         </div>
 

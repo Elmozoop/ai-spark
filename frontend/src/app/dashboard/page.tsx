@@ -1,76 +1,62 @@
 'use client';
 
 import DocumentUploader from '@/components/dashboard/DocumentUploader';
-import { Activity } from 'lucide-react';
+import { useApi, type Stats } from '@/lib/api';
+
+const STAGES = [
+  { name: 'Intake', desc: 'Opens the file safely and rejects damaged, tiny or blurry images.', dot: 'bg-stone-400' },
+  { name: 'Text and type', desc: 'Reads the printed text, recognises the document and checks its ID number.', dot: 'bg-orange-400' },
+  { name: 'Forensics', desc: 'Looks for pasted regions and traces of editing software.', dot: 'bg-red-500' },
+  { name: 'Cross-validation', desc: 'Compares the QR code with the printed name, date of birth and number.', dot: 'bg-amber-500' },
+  { name: 'Verdict', desc: 'Combines the findings into a 0–100 risk score with reasons.', dot: 'bg-green-600' },
+];
 
 export default function DashboardPage() {
+  const { data: stats, reload } = useApi<Stats>('/api/stats');
+  const day = stats?.last_24h;
+  const activity = [
+    { label: 'Scans', value: day && day.genuine + day.suspicious + day.forged, accent: 'text-stone-900' },
+    { label: 'Genuine', value: day?.genuine, accent: 'text-green-700' },
+    { label: 'Flagged', value: day && day.suspicious + day.forged, accent: 'text-red-700' },
+  ];
+
   return (
     <div className="space-y-8">
-      {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold text-stone-900 mb-1 tracking-tight">Verify Identity Document</h1>
-        <p className="text-sm text-stone-500">Upload a PAN Card, Aadhaar, Passport or Utility Bill for immediate multi-agent forensic analysis.</p>
+        <h1 className="mb-1 text-2xl font-bold tracking-tight text-stone-900">Verify a document</h1>
+        <p className="text-sm text-stone-500">Upload an Aadhaar, PAN card, passport, salary slip or utility bill to check it for tampering.</p>
       </div>
-
-      {/* Main Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 w-full items-start">
-        {/* Left: Uploader / Results (takes 3/4 width on XL) */}
-        <div className="xl:col-span-3 min-h-[520px]">
-          <DocumentUploader />
-        </div>
-
-        {/* Right: Verification Pipeline */}
+      <div className="grid w-full grid-cols-1 items-start gap-6 xl:grid-cols-4">
+        <div className="min-w-0 xl:col-span-3"><DocumentUploader onScanned={reload} /></div>
         <div className="space-y-6">
-          <div className="p-5 rounded-2xl border border-stone-200 bg-white shadow-sm">
-            <h2 className="text-xs font-bold text-stone-500 mb-1 uppercase tracking-widest">Verification Pipeline</h2>
-            <p className="text-[11px] text-stone-400 mb-5">How your document is processed</p>
-
-            {/* Pipeline Steps */}
-            <div className="relative">
-              {[
-                { step: 1, name: 'Intake & Validation', desc: 'Checks file integrity, resolution, and blur levels. Rejects corrupted uploads.', latency: '~200ms', dotColor: 'bg-stone-400', glowColor: 'shadow-stone-400/30' },
-                { step: 2, name: 'Document Classification', desc: 'Identifies document type (Aadhaar, PAN, Passport) via OCR keyword & layout analysis.', latency: '~400ms', dotColor: 'bg-orange-400', glowColor: 'shadow-orange-400/30' },
-                { step: 3, name: 'Forgery Detection', desc: 'Runs pixel tampering, ELA, font splicing, and metadata forensics in parallel.', latency: '~1.2s', dotColor: 'bg-red-500', glowColor: 'shadow-red-500/30' },
-                { step: 4, name: 'Cross-Validation', desc: 'Correlates OCR fields against QR data and EXIF timestamps for consistency.', latency: '~800ms', dotColor: 'bg-amber-500', glowColor: 'shadow-amber-500/30' },
-                { step: 5, name: 'Risk Scoring & Verdict', desc: 'Aggregates signals into a 0-100 score. Classifies as Genuine, Suspicious, or Fake.', latency: '~100ms', dotColor: 'bg-green-600', glowColor: 'shadow-green-600/30' },
-              ].map((stage, i, arr) => (
-                <div key={i} className="relative flex gap-4 group">
+          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+            <h2 className="mb-5 text-sm font-bold text-stone-800">How it works</h2>
+            <ol>
+              {STAGES.map((stage, i) => (
+                <li key={stage.name} className="flex gap-4">
                   <div className="flex flex-col items-center">
-                    <div className={`w-3 h-3 rounded-full ${stage.dotColor} shadow-lg ${stage.glowColor} ring-2 ring-white z-10 mt-1 group-hover:scale-125 transition-transform duration-200`} />
-                    {i < arr.length - 1 && (
-                      <div className="w-px flex-1 bg-gradient-to-b from-stone-200 to-stone-100 my-1" />
-                    )}
+                    <div className={`mt-1 h-3 w-3 rounded-full ${stage.dot}`} />
+                    {i < STAGES.length - 1 && <div className="my-1 w-px flex-1 bg-stone-200" />}
                   </div>
-                  <div className={`flex-1 pb-5 ${i === arr.length - 1 ? 'pb-0' : ''}`}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-bold text-stone-500 uppercase">Step {stage.step}</span>
-                      <span className="text-[10px] text-stone-300">•</span>
-                      <span className="text-[10px] font-mono text-stone-400">{stage.latency}</span>
-                    </div>
-                    <h3 className="text-sm font-semibold text-stone-800 mb-1 group-hover:text-orange-600 transition-colors">{stage.name}</h3>
-                    <p className="text-[11px] text-stone-500 leading-relaxed">{stage.desc}</p>
+                  <div className={i < STAGES.length - 1 ? 'pb-5' : ''}>
+                    <h3 className="mb-1 text-sm font-semibold text-stone-800">{stage.name}</h3>
+                    <p className="text-xs leading-relaxed text-stone-500">{stage.desc}</p>
                   </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+            <h2 className="mb-4 text-sm font-bold text-stone-800">Last 24 hours</h2>
+            <dl className="space-y-3">
+              {activity.map((item) => (
+                <div key={item.label} className="flex items-center justify-between rounded-lg border border-stone-100 bg-stone-50 p-2.5">
+                  <dt className="text-xs font-medium text-stone-500">{item.label}</dt>
+                  <dd className={`text-lg font-bold tabular-nums ${item.accent}`}>{item.value ?? '–'}</dd>
                 </div>
               ))}
-            </div>
-          </div>
-
-          {/* Quick Stats — refined */}
-          <div className="p-5 rounded-2xl border border-stone-200 bg-white shadow-sm">
-            <h2 className="text-xs font-bold text-stone-500 mb-4 uppercase tracking-widest">Today&apos;s Activity</h2>
-            <div className="space-y-3">
-              {[
-                { label: 'Scans Today', value: '47', accent: 'text-stone-900' },
-                { label: 'Auto-Approved', value: '38', accent: 'text-green-600' },
-                { label: 'Flagged', value: '9', accent: 'text-red-500' },
-              ].map((stat, i) => (
-                <div key={i} className="flex items-center justify-between p-2.5 rounded-lg bg-stone-50 border border-stone-100">
-                  <span className="text-xs font-medium text-stone-500">{stat.label}</span>
-                  <span className={`text-lg font-bold ${stat.accent}`}>{stat.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+            </dl>
+          </section>
         </div>
       </div>
     </div>

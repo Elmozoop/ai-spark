@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Users, ExternalLink, Globe, Shield, Code2, Brain, Database } from 'lucide-react';
+import { Users, Shield, Code2, Brain, Database } from 'lucide-react';
 
 const TEAM = [
   {
@@ -91,15 +91,6 @@ export default function TeamPage() {
               </p>
               <p className="text-xs text-stone-500 leading-relaxed">{member.focus}</p>
 
-              {/* Social links (placeholder, keep it clean) */}
-              <div className="flex items-center gap-2 mt-5">
-                <button className="p-1.5 rounded-lg bg-stone-50 border border-stone-200 text-stone-500 hover:text-stone-900 hover:border-stone-300 transition-colors shadow-sm">
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </button>
-                <button className="p-1.5 rounded-lg bg-stone-50 border border-stone-200 text-stone-500 hover:text-stone-900 hover:border-stone-300 transition-colors shadow-sm">
-                  <Globe className="w-3.5 h-3.5" />
-                </button>
-              </div>
             </motion.div>
           );
         })}

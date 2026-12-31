@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ShieldCheck, Crosshair, BookOpen, Fingerprint, RefreshCcw, Database } from 'lucide-react';
+import { ShieldCheck, Crosshair, BookOpen, Fingerprint, QrCode, Hash } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
 
 export default function Features() {
@@ -33,9 +33,9 @@ export default function Features() {
     <ShieldCheck key="0" className="w-6 h-6 text-green-600" />,
     <Crosshair key="1" className="w-6 h-6 text-orange-500" />,
     <Fingerprint key="2" className="w-6 h-6 text-stone-700" />,
-    <RefreshCcw key="3" className="w-6 h-6 text-orange-600" />,
-    <BookOpen key="4" className="w-6 h-6 text-red-500" />,
-    <Database key="5" className="w-6 h-6 text-amber-500" />,
+    <QrCode key="3" className="w-6 h-6 text-orange-600" />,
+    <Hash key="4" className="w-6 h-6 text-red-500" />,
+    <BookOpen key="5" className="w-6 h-6 text-amber-500" />,
   ];
 
   return (

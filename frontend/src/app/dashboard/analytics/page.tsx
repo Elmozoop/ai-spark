@@ -1,144 +1,80 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Activity, TrendingUp, TrendingDown, AlertTriangle, ShieldCheck, Zap } from 'lucide-react';
+import Link from 'next/link';
+import { Activity, AlertTriangle, PieChart, ShieldCheck, Zap } from 'lucide-react';
+import ErrorNotice from '@/components/dashboard/ErrorNotice';
+import { useApi, type Stats } from '@/lib/api';
+import { SIGNAL_LABELS, VERDICTS, VERDICT_ORDER, formatSeconds, percent } from '@/lib/display';
 
-const SIGNAL_DATA = [
-  { name: 'ELA Pixel Analysis', flagRate: 34, avgScore: 0.61, trend: 'up' },
-  { name: 'EXIF Metadata', flagRate: 22, avgScore: 0.48, trend: 'down' },
-  { name: 'QR Cross-Validation', flagRate: 19, avgScore: 0.71, trend: 'up' },
-  { name: 'OCR Font Check', flagRate: 8, avgScore: 0.29, trend: 'down' },
-  { name: 'Face Swap Detection', flagRate: 6, avgScore: 0.21, trend: 'down' },
-];
-
-const RECENT_ALERTS = [
-  { msg: 'QR payload mismatch detected on Aadhaar submission', severity: 'Critical', time: '2 min ago' },
-  { msg: 'Photoshop EXIF tag on PAN card upload', severity: 'High', time: '11 min ago' },
-  { msg: 'ELA anomaly in photo region — salary slip', severity: 'Medium', time: '34 min ago' },
-  { msg: 'Batch of 5 documents passed integrity check', severity: 'Info', time: '1 hr ago' },
-];
-
-const severityConfig = {
-  Critical: 'text-red-700 bg-red-50 border-red-200',
-  High: 'text-orange-700 bg-orange-50 border-orange-200',
-  Medium: 'text-amber-700 bg-amber-50 border-amber-200',
-  Info: 'text-stone-700 bg-stone-50 border-stone-200',
-};
+const CARD = 'rounded-2xl border border-stone-200 bg-white p-6 shadow-sm';
 
 export default function AnalyticsPage() {
+  const { data: stats, error, reload } = useApi<Stats>('/api/stats');
+
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-stone-900 tracking-tight mb-1">Risk Analytics</h1>
-        <p className="text-sm text-stone-500">Forensic signal performance and fraud threat overview.</p>
+        <h1 className="mb-1 text-2xl font-bold tracking-tight text-stone-900">Risk analytics</h1>
+        <p className="text-sm text-stone-500">Calculated from the scan history on this server.</p>
       </div>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'Fraud Rate', value: '19.1%', icon: AlertTriangle, color: 'text-red-600', bg: 'bg-red-50' },
-          { label: 'Avg Risk Score', value: '38.4', icon: Activity, color: 'text-amber-600', bg: 'bg-amber-50' },
-          { label: 'Auto-Approved', value: '80.9%', icon: ShieldCheck, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Avg Scan Time', value: '2.8s', icon: Zap, color: 'text-orange-600', bg: 'bg-orange-50' },
-        ].map((kpi, i) => {
-          const Icon = kpi.icon;
-          return (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08 }}
-              className="p-5 rounded-2xl border border-stone-200 bg-white shadow-sm"
-            >
-              <div className={`w-9 h-9 rounded-lg ${kpi.bg} flex items-center justify-center mb-4`}>
-                <Icon className={`w-5 h-5 ${kpi.color}`} />
+      {error && <ErrorNotice message={error} onRetry={reload} />}
+      {!error && !stats && <p role="status" className="text-sm text-stone-500">Loading…</p>}
+      {stats?.total === 0 && (
+        <div className={`${CARD} py-12 text-center`}>
+          <PieChart className="mx-auto mb-3 h-8 w-8 text-stone-300" />
+          <p className="font-semibold text-stone-800">There is nothing to analyse yet</p>
+          <Link href="/dashboard" className="mt-2 inline-block text-sm font-semibold text-orange-700 underline underline-offset-4">Scan a document</Link>
+        </div>
+      )}
+      {stats && stats.total > 0 && (
+        <>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[
+              { label: 'Genuine', value: `${percent(stats.verdicts.genuine, stats.total)}%`, icon: ShieldCheck },
+              { label: 'Flagged', value: `${percent(stats.verdicts.suspicious + stats.verdicts.forged, stats.total)}%`, icon: AlertTriangle },
+              { label: 'Average risk score', value: stats.average_score, icon: Activity },
+              { label: 'Average scan time', value: formatSeconds(stats.average_duration_ms), icon: Zap },
+            ].map(({ label, value, icon: Icon }) => (
+              <div key={label} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+                <Icon className="mb-4 h-5 w-5 text-orange-500" />
+                <p className="mb-1 text-3xl font-black tabular-nums text-stone-900">{value}</p>
+                <p className="text-xs font-medium text-stone-500">{label}</p>
               </div>
-              <p className={`text-3xl font-black ${kpi.color} mb-1`}>{kpi.value}</p>
-              <p className="text-xs text-stone-500 uppercase tracking-wider font-bold">{kpi.label}</p>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Signal Performance */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="rounded-2xl border border-stone-200 bg-white shadow-sm overflow-hidden"
-        >
-          <div className="px-6 py-4 border-b border-stone-100">
-            <h2 className="text-sm font-bold text-stone-800 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-orange-500" />
-              Forensic Signal Performance
-            </h2>
+            ))}
           </div>
-          <div className="p-6 space-y-5">
-            {SIGNAL_DATA.map((sig, i) => {
-              const Trend = sig.trend === 'up' ? TrendingUp : TrendingDown;
-              return (
-                <div key={i}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-stone-800 font-medium">{sig.name}</span>
-                    <div className="flex items-center gap-3">
-                      <Trend className={`w-4 h-4 ${sig.trend === 'up' ? 'text-red-500' : 'text-green-600'}`} />
-                      <span className="text-xs text-stone-500 tabular-nums">{sig.flagRate}% flag rate</span>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <section className={CARD}>
+              <h2 className="mb-5 text-sm font-bold text-stone-800">Verdicts across {stats.total} {stats.total === 1 ? 'scan' : 'scans'}</h2>
+              <div className="mb-5 flex h-3 gap-0.5 overflow-hidden rounded-full bg-stone-100">
+                {VERDICT_ORDER.map((v) => <div key={v} className={VERDICTS[v].bar} style={{ width: `${(stats.verdicts[v] / stats.total) * 100}%` }} />)}
+              </div>
+              <dl className="space-y-3">
+                {VERDICT_ORDER.map((v) => (
+                  <div key={v} className="flex items-center gap-3 text-sm">
+                    <span className={`h-2.5 w-2.5 rounded-full ${VERDICTS[v].bar}`} />
+                    <dt className="flex-1 text-stone-700">{VERDICTS[v].label}</dt>
+                    <dd className="font-semibold tabular-nums text-stone-900">{stats.verdicts[v]} <span className="font-normal text-stone-500">({percent(stats.verdicts[v], stats.total)}%)</span></dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+            <section className={CARD}>
+              <h2 className="mb-5 text-sm font-bold text-stone-800">How often each check finds a problem</h2>
+              <div className="space-y-5">
+                {Object.entries(stats.signals).map(([id, signal]) => (
+                  <div key={id}>
+                    <div className="mb-2 flex justify-between gap-4 text-sm">
+                      <span className="font-medium text-stone-800">{SIGNAL_LABELS[id] ?? id}</span>
+                      <span className="whitespace-nowrap text-xs tabular-nums text-stone-500">{signal.ran ? `${signal.flagged} of ${signal.ran} runs` : 'Has not run'}</span>
                     </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-orange-500" style={{ width: `${percent(signal.flagged, signal.ran)}%` }} /></div>
                   </div>
-                  <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
-                    <motion.div
-                      className="h-full bg-gradient-to-r from-orange-500 to-red-500 rounded-full"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${sig.flagRate * 2}%` }}
-                      transition={{ delay: 0.4 + i * 0.1, duration: 0.8, ease: 'easeOut' }}
-                    />
-                  </div>
-                  <p className="text-xs text-stone-400 mt-1">Avg confidence score: {sig.avgScore.toFixed(2)}</p>
-                </div>
-              );
-            })}
+                ))}
+              </div>
+            </section>
           </div>
-        </motion.div>
-
-        {/* Recent Alerts */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="rounded-2xl border border-stone-200 bg-white shadow-sm overflow-hidden"
-        >
-          <div className="px-6 py-4 border-b border-stone-100">
-            <h2 className="text-sm font-bold text-stone-800 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-500" />
-              Live Threat Feed
-            </h2>
-          </div>
-          <div className="divide-y divide-stone-100">
-            {RECENT_ALERTS.map((alert, i) => {
-              const cls = severityConfig[alert.severity as keyof typeof severityConfig];
-              return (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: 8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.5 + i * 0.08 }}
-                  className="px-6 py-4 flex items-start gap-4 hover:bg-stone-50 transition-colors"
-                >
-                  <span className={`mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded border whitespace-nowrap ${cls}`}>
-                    {alert.severity}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-stone-800 leading-relaxed">{alert.msg}</p>
-                    <p className="text-xs text-stone-400 mt-1">{alert.time}</p>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </motion.div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

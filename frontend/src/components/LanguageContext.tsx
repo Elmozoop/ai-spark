@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 import { Language, translations } from '@/translations';
 
 interface LanguageContextType {
@@ -10,31 +10,34 @@ interface LanguageContextType {
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const STORAGE_KEY = 'satya_lang';
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener('storage', listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', listener);
+  };
+}
+
+const readLanguage = (): Language => (localStorage.getItem(STORAGE_KEY) === 'hi' ? 'hi' : 'en');
+
+function setLanguage(language: Language) {
+  localStorage.setItem(STORAGE_KEY, language);
+  listeners.forEach((listener) => listener());
+}
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>('en');
+  const language = useSyncExternalStore(subscribe, readLanguage, () => 'en' as Language);
 
-  // Load language from localStorage if available
   useEffect(() => {
-    const saved = localStorage.getItem('satya_lang') as Language;
-    if (saved && (saved === 'en' || saved === 'hi')) {
-      setLanguage(saved);
-    }
-  }, []);
-
-  const handleSetLanguage = (lang: Language) => {
-    setLanguage(lang);
-    localStorage.setItem('satya_lang', lang);
-  };
-
-  const value = {
-    language,
-    setLanguage: handleSetLanguage,
-    t: translations[language],
-  };
+    document.documentElement.lang = language;
+  }, [language]);
 
   return (
-    <LanguageContext.Provider value={value}>
+    <LanguageContext.Provider value={{ language, setLanguage, t: translations[language] }}>
       {children}
     </LanguageContext.Provider>
   );
