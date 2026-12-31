@@ -34,7 +34,8 @@ Each check returns a signal with a status, a risk from 0 to 100, a weight and an
 3. Add 8 points for each further finding with a floor, because independent problems support each other.
 
 Editing software in the metadata leads to a review on its own, because people also crop and rotate photos in
-editors. Pasted regions, failed checksums and QR mismatches each lead to a "forged" verdict.
+editors. A failed number rule does the same, because one misread character is enough to break a checksum. Pasted
+regions and clear QR mismatches lead to a "forged" verdict, and so do two independent findings.
 
 ## How pasted regions are found
 

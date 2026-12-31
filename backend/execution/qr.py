@@ -141,6 +141,11 @@ def cross_validate(data: QrData, extraction: Extraction, lines: list[Line]) -> l
     return checks
 
 
+def _one_character_apart(check: CrossCheck) -> bool:
+    printed, coded = check.printed or "", check.qr or ""
+    return len(printed) == len(coded) and sum(a != b for a, b in zip(printed, coded, strict=True)) == 1
+
+
 def check_qr(image: Image.Image, extraction: Extraction, lines: list[Line] | None) -> tuple[Signal, list[CrossCheck]]:
     base = {"id": "qr", "title": "QR code vs printed text"}
     payloads = read_payloads(image)
@@ -161,17 +166,14 @@ def check_qr(image: Image.Image, extraction: Extraction, lines: list[Line] | Non
         ), []
     note = f"Source: {data.kind}. Its digital signature was not verified."
     checks = cross_validate(data, extraction, lines or [])
-    wrong = [c.field for c in checks if c.status == "mismatch"]
+    wrong = [c for c in checks if c.status == "mismatch"]
     if wrong:
-        return Signal(
-            **base,
-            status="fail",
-            risk=95,
-            floor=80,
-            weight=30,
-            evidence=[note],
-            summary=(f"The QR code and the printed text disagree on: {', '.join(wrong)}."),
-        ), checks
+        summary = f"The QR code and the printed text disagree on: {', '.join(c.field for c in wrong)}."
+        # A single different digit can be an OCR misread, so it asks for a review instead.
+        if len(wrong) == 1 and wrong[0].field != "Name" and _one_character_apart(wrong[0]):
+            summary += " Only one digit differs, so it may have been misread."
+            return Signal(**base, status="warn", risk=70, floor=60, weight=30, evidence=[note], summary=summary), checks
+        return Signal(**base, status="fail", risk=95, floor=80, weight=30, evidence=[note], summary=summary), checks
     matched = [c.field for c in checks if c.status == "match"]
     if not matched:
         return Signal(

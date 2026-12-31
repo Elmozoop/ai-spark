@@ -23,7 +23,7 @@ Everything runs on your own machine. No document is sent to an outside service, 
 | Score | Verdict | Meaning |
 |---|---|---|
 | 0–30 | Genuine | No signs of tampering were found |
-| 31–65 | Suspicious | A person should review it |
+| 31–65 | Suspicious | A person should review it. A failed number rule alone lands here, as it may be a misread |
 | 66–100 | Forged | Strong evidence that it was altered or is invalid |
 
 A check that cannot run is reported as "not checked" and does not count towards the score. A document whose text
@@ -31,15 +31,17 @@ could not be verified is never approved automatically.
 
 ## Run it
 
-You need Python 3.11 or newer and Node.js 20.9 or newer.
+You need Node.js 20.9 or newer and **Python 3.11 to 3.14** (3.13 is the tested version). Python 3.15 does not work
+yet, because the OCR runtime has no build for it. With [uv](https://docs.astral.sh/uv/) you can get 3.13 without
+changing your system Python.
 
 **Backend** (http://localhost:8000, interactive API docs at `/docs`)
 
 ```bash
 cd backend
-python -m venv .venv
+uv venv --python 3.13         # or, with a supported Python: python -m venv .venv
 .venv\Scripts\activate        # macOS and Linux: source .venv/bin/activate
-pip install -r requirements.txt
+uv pip install -r requirements.txt    # or: pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
@@ -51,7 +53,6 @@ npm install
 npm run dev
 ```
 
-If a dependency has no build for your Python version yet, use Python 3.13. That is the version used for testing.
 Optional settings are listed in [.env.example](.env.example).
 
 ## API
@@ -71,7 +72,7 @@ curl -F "file=@document.jpg" http://localhost:8000/api/analyze
 ## Test it
 
 ```bash
-cd backend && pip install -r requirements-dev.txt && pytest
+cd backend && uv pip install -r requirements-dev.txt && pytest
 cd frontend && npm run lint && npm run build
 ```
 

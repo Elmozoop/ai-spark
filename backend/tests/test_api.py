@@ -43,9 +43,24 @@ def test_pasted_name_is_forged(client):
     assert result["by_id"]["pixels"] == "fail" and result["verdict"] == "forged"
 
 
-def test_invalid_aadhaar_number_is_forged(client):
-    result = scan(client, jpeg(aadhaar_card(number=INVALID_AADHAAR)))
-    assert result["by_id"]["fields"] == "fail" and result["verdict"] == "forged"
+def test_invalid_aadhaar_number_needs_a_second_finding_to_be_forged(client):
+    alone = scan(client, jpeg(aadhaar_card(number=INVALID_AADHAAR)))
+    assert alone["by_id"]["fields"] == "fail" and alone["verdict"] == "suspicious"
+    exif = Image.Exif()
+    exif[305] = "Adobe Photoshop 25.0"
+    assert scan(client, jpeg(aadhaar_card(number=INVALID_AADHAAR), exif=exif))["verdict"] == "forged"
+
+
+def test_one_digit_qr_difference_needs_review(client):
+    assert scan(client, jpeg(aadhaar_card(dob="15/08/1996", qr=QR_OK)))["verdict"] == "suspicious"
+    assert scan(client, jpeg(aadhaar_card(dob="21/03/1988", qr=QR_OK)))["verdict"] == "forged"
+
+
+@pytest.mark.parametrize("number", ["BOIPS0681I", "ZGCPD5013O"])
+def test_poor_photo_of_a_valid_pan_is_not_forged(client, number):
+    card = draw_card(["INCOME TAX DEPARTMENT", "Name: Asha Verma", "Permanent Account Number", number])
+    card = card.rotate(2.5, fillcolor=(90, 90, 90), resample=Image.Resampling.BICUBIC).resize((500, 317))
+    assert scan(client, jpeg(card, 30))["verdict"] != "forged"
 
 
 def test_photoshop_alone_needs_review(client):
@@ -100,7 +115,10 @@ def test_history_holds_no_personal_data(client):
     client.delete("/api/scans")
     scan(client, jpeg(aadhaar_card(qr=QR_OK)), name="asha_verma.jpg")
     stored = main.store.path.read_bytes().lower()
-    assert b"asha" not in stored and b"0124" not in stored
+    assert b"asha" not in stored and b"verma" not in stored
+    with main.store._connect() as db:
+        columns = [row[1] for row in db.execute("PRAGMA table_info(scans)")]
+    assert columns == ["id", "created_at", "doc_type", "verdict", "score", "duration_ms", "signals"]
     listing = client.get("/api/scans").json()
     assert listing["total"] == 1 and listing["items"][0]["verdict"] == "genuine"
     assert client.get("/api/scans?verdict=forged").json()["total"] == 0

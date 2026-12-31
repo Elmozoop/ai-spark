@@ -168,12 +168,19 @@ def _check_aadhaar(lines: list[Line], out: Extraction) -> None:
         out.problems.append(("The Aadhaar number fails its checksum, so it cannot be a real number", confidence))
 
 
+def _fix_lookalikes(token: str) -> str:
+    """Undo common OCR mix-ups in a PAN, whose layout is always 5 letters, 4 digits, 1 letter."""
+    to_digit, to_letter = str.maketrans("OQDILZSGB", "000112568"), str.maketrans("012568", "OIZSGB")
+    return token[:5].translate(to_letter) + token[5:9].translate(to_digit) + token[9].translate(to_letter)
+
+
 def _check_pan(lines: list[Line], out: Extraction) -> None:
     for line in lines:
         for token in PAN_LOOSE.findall(line.text.upper()):
             # A PAN has 4 digits in positions 6 to 9. Skip ordinary ten-letter words.
-            if sum(c.isdigit() for c in token[5:9]) < 3 or sum(c.isalpha() for c in token[:5]) < 4:
+            if sum(c.isdigit() for c in token[5:9]) < 2 or sum(c.isalpha() for c in token[:5]) < 3:
                 continue
+            token = _fix_lookalikes(token)
             out.values["PAN"] = _mask(token)
             if PAN.fullmatch(token):
                 out.checks.append("PAN format and holder type are valid")
@@ -282,13 +289,14 @@ def check_fields(extraction: Extraction, ocr_ran: bool) -> Signal:
     if not ocr_ran or extraction.doc_type == "unknown":
         return Signal(**base, status="skipped", summary="There were no recognised fields to check.")
     if extraction.problems:
-        # A misread digit also breaks a checksum, so unsure OCR only asks for a manual review.
+        # One misread character also breaks a rule, even when OCR is confident. So this alone asks for a manual
+        # review, and only a second finding raises the score to "forged".
         certain = max(confidence for _, confidence in extraction.problems) >= 0.9
         return Signal(
             **base,
             status="fail" if certain else "warn",
             risk=90 if certain else 50,
-            floor=70 if certain else 40,
+            floor=60 if certain else 40,
             weight=25,
             summary=". ".join(p for p, _ in extraction.problems) + ("." if certain else ". The text was hard to read."),
             evidence=extraction.checks,

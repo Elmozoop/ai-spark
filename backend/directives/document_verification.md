@@ -27,7 +27,8 @@
 - The ELA heatmap is bright on all sharp edges, including clean text, so it is a visual aid and is not scored.
 - Ghost analysis needs an earlier JPEG save at a lower quality than the final one. Otherwise it returns `info`.
 - It must run on the pixels as stored, before EXIF rotation, or the 8×8 JPEG grid no longer lines up.
-- A misread digit breaks a checksum. Below 0.9 OCR confidence the result is a manual review, not a rejection.
+- One misread character breaks a checksum, even at high OCR confidence. A failed number rule, or a single digit
+  that differs from the QR code, therefore asks for a manual review. "Forged" needs a second finding.
 - Aadhaar cards may also print a 16-digit VID. It is not the Aadhaar number.
 - Missing metadata is normal, because messaging apps strip it.
 - UIDAI Secure QR codes are read, but their digital signature is not verified (that needs the UIDAI certificate).
